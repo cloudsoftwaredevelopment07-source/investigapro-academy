@@ -76,7 +76,7 @@
     {
       "id": "M5",
       "title": "ACH, Key Assumptions Check y entrevista PEACE",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M4"],
       "summary": "Matriz ACH interactiva completa + Key Assumptions Check + simulador de entrevista PEACE.",
       "acceptance": [

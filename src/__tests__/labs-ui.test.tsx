@@ -10,6 +10,7 @@ import { useLabStore } from '../store/labStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 import { useOrganizationStore } from '../store/organizationStore'
+import { useAnalysisStore } from '../store/analysisStore'
 
 describe('laboratorios interactivos en la interfaz', () => {
   beforeEach(async () => {
@@ -37,6 +38,12 @@ describe('laboratorios interactivos en la interfaz', () => {
       board: null,
       timeline: null,
       matrix: null,
+      loaded: false,
+    })
+    useAnalysisStore.setState({
+      ach: null,
+      assumptions: null,
+      peace: null,
       loaded: false,
     })
   })
