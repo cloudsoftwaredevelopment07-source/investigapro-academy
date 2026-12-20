@@ -14,11 +14,15 @@ import {
   COMPETENCY_DIMENSIONS,
 } from '../../data/program'
 import { CURRICULUM, getAllLessons, getLessonById, getModuleById } from '../../data/curriculum'
+import { getQuizByModuleId } from '../../data/quizzes'
 import { summarizeModuleProgress, summarizeOverallProgress, statusForLesson } from '../../core/progress'
+import { bestAttemptsByModule, computeCompetencyIndex, moduleMasteryVerdict } from '../../core/scoring'
 import { useAcademyStore } from '../../store/academyStore'
 import { useProgressStore } from '../../store/progressStore'
+import { useQuizStore } from '../../store/quizStore'
 import { LessonReader } from '../classroom/LessonReader'
 import { ModuleLessons } from '../classroom/ModuleLessons'
+import { ModuleQuiz } from '../classroom/ModuleQuiz'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -31,6 +35,7 @@ type View =
   | { name: 'dashboard' }
   | { name: 'module'; moduleId: string }
   | { name: 'lesson'; moduleId: string; lessonId: string }
+  | { name: 'quiz'; moduleId: string }
 
 export function AppShell() {
   const persistence = useAcademyStore((state) => state.persistence)
@@ -41,11 +46,14 @@ export function AppShell() {
   const loadProgress = useProgressStore((state) => state.loadProgress)
   const startLesson = useProgressStore((state) => state.startLesson)
   const completeLesson = useProgressStore((state) => state.completeLesson)
+  const attempts = useQuizStore((state) => state.attempts)
+  const loadAttempts = useQuizStore((state) => state.loadAttempts)
+  const submitQuiz = useQuizStore((state) => state.submitQuiz)
   const [view, setView] = useState<View>({ name: 'dashboard' })
 
   useEffect(() => {
-    void initializeLocalAcademy().then(() => loadProgress())
-  }, [initializeLocalAcademy, loadProgress])
+    void initializeLocalAcademy().then(() => Promise.all([loadProgress(), loadAttempts()]))
+  }, [initializeLocalAcademy, loadAttempts, loadProgress])
 
   const overall = useMemo(() => summarizeOverallProgress(records), [records])
   const nextLesson = useMemo(() => {
@@ -62,6 +70,9 @@ export function AppShell() {
 
   const activeModule = view.name !== 'dashboard' ? getModuleById(view.moduleId) : undefined
   const activeLesson = view.name === 'lesson' ? getLessonById(view.lessonId) : undefined
+  const activeQuiz = view.name === 'quiz' ? getQuizByModuleId(view.moduleId) : undefined
+  const competency = useMemo(() => computeCompetencyIndex(attempts), [attempts])
+  const bestAttempts = useMemo(() => bestAttemptsByModule(attempts), [attempts])
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -213,16 +224,26 @@ export function AppShell() {
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
                 El dominio se mide de 0 a 100. El umbral recomendado es 80 %. Cada dimensión pesa un 20 %.
               </p>
+              <p className="mt-3 text-sm text-emerald-400">
+                Índice actual: {competency.overall} / 100
+                {competency.recommendedMastery ? ' · umbral recomendado alcanzado' : ''}
+              </p>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                {COMPETENCY_DIMENSIONS.map((dimension) => (
-                  <li
-                    key={dimension.id}
-                    className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-3 text-sm text-slate-200"
-                  >
-                    <span className="block font-medium text-white">{dimension.label}</span>
-                    <span className="mt-1 block font-mono text-amber-400">20 %</span>
-                  </li>
-                ))}
+                {COMPETENCY_DIMENSIONS.map((dimension) => {
+                  const score = competency.dimensions.find((item) => item.id === dimension.id)
+                  return (
+                    <li
+                      key={dimension.id}
+                      className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-3 text-sm text-slate-200"
+                    >
+                      <span className="block font-medium text-white">{dimension.label}</span>
+                      <span className="mt-1 block font-mono text-amber-400">20 %</span>
+                      <span className="mt-1 block text-slate-300">
+                        Puntuación: {score?.percent ?? 0} %
+                      </span>
+                    </li>
+                  )
+                })}
               </ul>
             </section>
 
@@ -246,8 +267,25 @@ export function AppShell() {
           <ModuleLessons
             module={activeModule}
             records={records}
+            masteryLabel={
+              moduleMasteryVerdict(
+                bestAttempts.get(activeModule.id)?.percent ?? null,
+                getQuizByModuleId(activeModule.id)?.passPercent ?? 80,
+              ).label
+            }
+            bestQuizPercent={bestAttempts.get(activeModule.id)?.percent ?? null}
             onBack={() => setView({ name: 'dashboard' })}
             onOpenLesson={(lessonId) => void openLesson(activeModule.id, lessonId)}
+            onOpenQuiz={() => setView({ name: 'quiz', moduleId: activeModule.id })}
+          />
+        ) : null}
+
+        {view.name === 'quiz' && activeQuiz ? (
+          <ModuleQuiz
+            quiz={activeQuiz}
+            lastAttempt={bestAttempts.get(activeQuiz.moduleId) ?? null}
+            onBack={() => setView({ name: 'module', moduleId: activeQuiz.moduleId })}
+            onSubmit={(answers) => submitQuiz(activeQuiz.moduleId, answers)}
           />
         ) : null}
 

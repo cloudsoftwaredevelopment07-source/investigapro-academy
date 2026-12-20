@@ -36,7 +36,7 @@
     {
       "id": "M2",
       "title": "Motor de quizzes, evaluación multidimensional y persistencia local",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M1"],
       "summary": "Motor de quizzes, evaluación multidimensional y persistencia local.",
       "acceptance": [

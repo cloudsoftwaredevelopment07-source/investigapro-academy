@@ -5,6 +5,7 @@ import App from '../App'
 import { db } from '../core/db'
 import { useAcademyStore } from '../store/academyStore'
 import { useProgressStore } from '../store/progressStore'
+import { useQuizStore } from '../store/quizStore'
 
 describe('dashboard y lectura de lecciones', () => {
   beforeEach(async () => {
@@ -19,6 +20,10 @@ describe('dashboard y lectura de lecciones', () => {
       records: [],
       loaded: false,
       lastLessonId: null,
+    })
+    useQuizStore.setState({
+      attempts: [],
+      loaded: false,
     })
   })
 

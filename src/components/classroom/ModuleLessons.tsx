@@ -6,8 +6,11 @@ import { statusForLesson, summarizeModuleProgress } from '../../core/progress'
 interface ModuleLessonsProps {
   module: CurriculumModule
   records: LessonProgressRecord[]
+  masteryLabel: string
+  bestQuizPercent: number | null
   onBack: () => void
   onOpenLesson: (lessonId: string) => void
+  onOpenQuiz: () => void
 }
 
 function statusLabel(status: ReturnType<typeof statusForLesson>): string {
@@ -16,7 +19,15 @@ function statusLabel(status: ReturnType<typeof statusForLesson>): string {
   return 'Sin iniciar'
 }
 
-export function ModuleLessons({ module, records, onBack, onOpenLesson }: ModuleLessonsProps) {
+export function ModuleLessons({
+  module,
+  records,
+  masteryLabel,
+  bestQuizPercent,
+  onBack,
+  onOpenLesson,
+  onOpenQuiz,
+}: ModuleLessonsProps) {
   const summary = summarizeModuleProgress(module.id, records)
 
   return (
@@ -41,6 +52,17 @@ export function ModuleLessons({ module, records, onBack, onOpenLesson }: ModuleL
         </p>
         <p className="mt-2 text-sm text-slate-400">Laboratorio: {module.laboratory.title}</p>
         <p className="mt-1 text-sm leading-6 text-slate-400">{module.laboratory.description}</p>
+        <p className={`mt-3 text-sm ${masteryLabel === 'Dominio del módulo' ? 'text-emerald-400' : 'text-amber-400'}`}>
+          Evaluación: {masteryLabel}
+          {bestQuizPercent === null ? '' : ` · mejor quiz ${bestQuizPercent} %`}
+        </p>
+        <button
+          type="button"
+          onClick={onOpenQuiz}
+          className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+        >
+          Rendir quiz del módulo
+        </button>
       </header>
 
       <ul className="space-y-3">
