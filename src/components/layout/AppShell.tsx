@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   BookOpenCheck,
@@ -13,7 +13,12 @@ import {
   ACADEMY_NAME,
   COMPETENCY_DIMENSIONS,
 } from '../../data/program'
+import { CURRICULUM, getAllLessons, getLessonById, getModuleById } from '../../data/curriculum'
+import { summarizeModuleProgress, summarizeOverallProgress, statusForLesson } from '../../core/progress'
 import { useAcademyStore } from '../../store/academyStore'
+import { useProgressStore } from '../../store/progressStore'
+import { LessonReader } from '../classroom/LessonReader'
+import { ModuleLessons } from '../classroom/ModuleLessons'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -22,14 +27,41 @@ function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['p
   return 'Almacén local en espera'
 }
 
+type View =
+  | { name: 'dashboard' }
+  | { name: 'module'; moduleId: string }
+  | { name: 'lesson'; moduleId: string; lessonId: string }
+
 export function AppShell() {
   const persistence = useAcademyStore((state) => state.persistence)
   const errorMessage = useAcademyStore((state) => state.errorMessage)
   const initializeLocalAcademy = useAcademyStore((state) => state.initializeLocalAcademy)
+  const records = useProgressStore((state) => state.records)
+  const lastLessonId = useProgressStore((state) => state.lastLessonId)
+  const loadProgress = useProgressStore((state) => state.loadProgress)
+  const startLesson = useProgressStore((state) => state.startLesson)
+  const completeLesson = useProgressStore((state) => state.completeLesson)
+  const [view, setView] = useState<View>({ name: 'dashboard' })
 
   useEffect(() => {
-    void initializeLocalAcademy()
-  }, [initializeLocalAcademy])
+    void initializeLocalAcademy().then(() => loadProgress())
+  }, [initializeLocalAcademy, loadProgress])
+
+  const overall = useMemo(() => summarizeOverallProgress(records), [records])
+  const nextLesson = useMemo(() => {
+    const lessons = getAllLessons()
+    const unfinished = lessons.find((lesson) => statusForLesson(lesson.id, records) !== 'completed')
+    if (unfinished) return unfinished
+    return lastLessonId ? getLessonById(lastLessonId) : undefined
+  }, [lastLessonId, records])
+
+  async function openLesson(moduleId: string, lessonId: string) {
+    await startLesson(lessonId)
+    setView({ name: 'lesson', moduleId, lessonId })
+  }
+
+  const activeModule = view.name !== 'dashboard' ? getModuleById(view.moduleId) : undefined
+  const activeLesson = view.name === 'lesson' ? getLessonById(view.lessonId) : undefined
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -60,105 +92,173 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <Target className="h-5 w-5 shrink-0 text-amber-400 sm:mt-1" aria-hidden="true" />
-            <div>
-              <h2 className="text-xl font-semibold text-white">Misión formativa</h2>
-              <p className="mt-3 max-w-3xl text-base leading-7 text-slate-300">{ACADEMY_MISSION}</p>
-            </div>
-          </div>
-          {errorMessage ? (
-            <p className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-500">
-              {errorMessage}
-            </p>
-          ) : null}
-        </motion.section>
+        {view.name === 'dashboard' ? (
+          <>
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <Target className="h-5 w-5 shrink-0 text-amber-400 sm:mt-1" aria-hidden="true" />
+                <div>
+                  <h2 className="text-xl font-semibold text-white">Misión formativa</h2>
+                  <p className="mt-3 max-w-3xl text-base leading-7 text-slate-300">{ACADEMY_MISSION}</p>
+                </div>
+              </div>
+              {errorMessage ? (
+                <p className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-500">
+                  {errorMessage}
+                </p>
+              ) : null}
+            </motion.section>
 
-        <section aria-labelledby="programa-heading" className="space-y-4">
-          <div className="flex items-center gap-2">
-            <BookOpenCheck className="h-5 w-5 text-amber-400" aria-hidden="true" />
-            <h2 id="programa-heading" className="text-xl font-semibold text-white">
-              Programa de ocho módulos
-            </h2>
-          </div>
-          <p className="max-w-3xl text-sm leading-6 text-slate-400">
-            El currículo avanza de nivel cero a certificación élite. Cada módulo combina lecciones
-            con criterio de dominio y un laboratorio aplicado.
-          </p>
-          <div className="grid gap-4 md:grid-cols-2">
-            {ACADEMY_MODULES.map((module) => (
-              <article
-                key={module.id}
-                className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
-                    {module.code} · {module.level}
+            <section
+              aria-labelledby="progreso-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="progreso-heading" className="text-xl font-semibold text-white">
+                Tablero de progreso
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                {overall.completedLessons} de {overall.totalLessons} lecciones completadas · {overall.percent} %
+              </p>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-emerald-400"
+                  style={{ width: `${overall.percent}%` }}
+                />
+              </div>
+              {nextLesson && records.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => void openLesson(nextLesson.moduleId, nextLesson.id)}
+                  className="mt-4 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-400"
+                >
+                  Continuar: {nextLesson.code} {nextLesson.title}
+                </button>
+              ) : (
+                <p className="mt-4 text-sm text-slate-400">
+                  Abre un módulo para leer la primera lección. El progreso se guarda en este dispositivo.
+                </p>
+              )}
+            </section>
+
+            <section aria-labelledby="programa-heading" className="space-y-4">
+              <div className="flex items-center gap-2">
+                <BookOpenCheck className="h-5 w-5 text-amber-400" aria-hidden="true" />
+                <h2 id="programa-heading" className="text-xl font-semibold text-white">
+                  Programa de ocho módulos
+                </h2>
+              </div>
+              <p className="max-w-3xl text-sm leading-6 text-slate-400">
+                El currículo avanza de nivel cero a certificación élite. Cada módulo combina lecciones
+                con criterio de dominio y un laboratorio aplicado.
+              </p>
+              <div className="grid gap-4 md:grid-cols-2">
+                {ACADEMY_MODULES.map((module) => {
+                  const summary = summarizeModuleProgress(module.id, records)
+                  const curriculumModule = CURRICULUM.find((item) => item.id === module.id)
+                  return (
+                    <article
+                      key={module.id}
+                      className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+                          {module.code} · {module.level}
+                        </p>
+                        <span className="font-mono text-xs text-emerald-400">{summary.percent} %</span>
+                      </div>
+                      <h3 className="mt-2 text-lg font-semibold leading-6 text-white">{module.title}</h3>
+                      <p className="mt-3 text-sm leading-6 text-slate-300">{module.summary}</p>
+                      <ul className="mt-4 space-y-1.5 text-sm text-slate-400">
+                        {module.sections.map((section) => (
+                          <li key={section} className="flex gap-2">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                            <span>{section}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-4 border-t border-slate-800 pt-3 text-sm text-emerald-400">
+                        Laboratorio: {module.laboratory}
+                      </p>
+                      <p className="mt-2 text-sm text-slate-400">
+                        {curriculumModule?.lessons.length ?? 0} lecciones · {summary.completedLessons} completadas
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setView({ name: 'module', moduleId: module.id })}
+                        className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                      >
+                        Estudiar {module.code}
+                      </button>
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="evaluacion-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <div className="flex items-center gap-2">
+                <Scale className="h-5 w-5 text-amber-400" aria-hidden="true" />
+                <h2 id="evaluacion-heading" className="text-xl font-semibold text-white">
+                  Índice de competencia multidimensional
+                </h2>
+              </div>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                El dominio se mide de 0 a 100. El umbral recomendado es 80 %. Cada dimensión pesa un 20 %.
+              </p>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {COMPETENCY_DIMENSIONS.map((dimension) => (
+                  <li
+                    key={dimension.id}
+                    className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-3 text-sm text-slate-200"
+                  >
+                    <span className="block font-medium text-white">{dimension.label}</span>
+                    <span className="mt-1 block font-mono text-amber-400">20 %</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400 sm:mt-1" aria-hidden="true" />
+                <div>
+                  <h2 className="text-xl font-semibold text-white">Compromiso ético y técnico</h2>
+                  <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                    La academia enseña investigación lícita, OSINT ético y límites legales. El progreso,
+                    los quizzes, las matrices, los tableros, los casos y las constancias permanecen en el
+                    dispositivo, en IndexedDB. No hay claves de API ni servicios de pago.
                   </p>
                 </div>
-                <h3 className="mt-2 text-lg font-semibold leading-6 text-white">{module.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-300">{module.summary}</p>
-                <ul className="mt-4 space-y-1.5 text-sm text-slate-400">
-                  {module.sections.map((section) => (
-                    <li key={section} className="flex gap-2">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                      <span>{section}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 border-t border-slate-800 pt-3 text-sm text-emerald-400">
-                  Laboratorio: {module.laboratory}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+              </div>
+            </section>
+          </>
+        ) : null}
 
-        <section
-          aria-labelledby="evaluacion-heading"
-          className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
-        >
-          <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-amber-400" aria-hidden="true" />
-            <h2 id="evaluacion-heading" className="text-xl font-semibold text-white">
-              Índice de competencia multidimensional
-            </h2>
-          </div>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
-            El dominio se mide de 0 a 100. El umbral recomendado es 80 %. Cada dimensión pesa un 20 %.
-          </p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {COMPETENCY_DIMENSIONS.map((dimension) => (
-              <li
-                key={dimension.id}
-                className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-3 text-sm text-slate-200"
-              >
-                <span className="block font-medium text-white">{dimension.label}</span>
-                <span className="mt-1 block font-mono text-amber-400">20 %</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {view.name === 'module' && activeModule ? (
+          <ModuleLessons
+            module={activeModule}
+            records={records}
+            onBack={() => setView({ name: 'dashboard' })}
+            onOpenLesson={(lessonId) => void openLesson(activeModule.id, lessonId)}
+          />
+        ) : null}
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400 sm:mt-1" aria-hidden="true" />
-            <div>
-              <h2 className="text-xl font-semibold text-white">Compromiso ético y técnico</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
-                La academia enseña investigación lícita, OSINT ético y límites legales. El progreso,
-                los quizzes, las matrices, los tableros, los casos y las constancias permanecen en el
-                dispositivo, en IndexedDB. No hay claves de API ni servicios de pago.
-              </p>
-            </div>
-          </div>
-        </section>
+        {view.name === 'lesson' && activeLesson ? (
+          <LessonReader
+            lesson={activeLesson}
+            status={statusForLesson(activeLesson.id, records)}
+            onBack={() => setView({ name: 'module', moduleId: activeLesson.moduleId })}
+            onComplete={() => void completeLesson(activeLesson.id)}
+          />
+        ) : null}
       </main>
     </div>
   )

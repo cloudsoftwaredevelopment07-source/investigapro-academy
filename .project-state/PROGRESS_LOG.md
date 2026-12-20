@@ -60,3 +60,58 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M1** — Datos del currículo completo (`curriculum.ts`) + store de progreso Dexie + dashboard responsive. Dependencia M0: verified.
+
+## 2026-12-20 — Cierre de M1
+
+Hito: **M1 — Currículo completo, store Dexie y dashboard responsive**  
+Estado final: **verified**  
+Rama: `cursor/m1-curriculum-dashboard-0dab`
+
+### Implementado
+
+- `src/data/curriculum.ts` exporta los 8 módulos y 30 lecciones reales, incluida la lección 5.5 de PNL.
+- Cada lección incluye objetivos, contenido, ejemplos, términos clave y criterio de dominio.
+- Dexie versión 2 con tabla `lessonProgress`.
+- Store Zustand de progreso y tablero responsive con lectura de lecciones y botón Continuar hacia la siguiente lección no completada.
+- Pruebas nuevas: `curriculum.test.ts`, `progress-store.test.ts`, `dashboard.test.tsx`. Los tests de M0 se conservaron.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+✓ src/__tests__/curriculum.test.ts (3 tests)
+✓ src/__tests__/progress-store.test.ts (3 tests)
+✓ src/__tests__/local-store.test.ts (2 tests)
+✓ src/__tests__/dashboard.test.tsx (2 tests)
+✓ src/__tests__/smoke.test.tsx (2 tests)
+Test Files  5 passed (5)
+Tests  12 passed (12)
+```
+
+`npm run build`:
+
+```
+vite v5.4.21 building for production...
+✓ 1955 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720: tablero, lectura de lección 1.1, finalización, persistencia tras recarga, lección PNL 5.5.
+- Móvil 360×740: una columna, sin overflow, botón de completar alcanzable.
+- Consola sin errores.
+- Tras completar 1.1, Continuar abre 1.2.
+
+### Siguiente hito
+
+**M2** — Motor de quizzes, evaluación multidimensional y persistencia local. Dependencia M1: verified.

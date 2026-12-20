@@ -22,7 +22,7 @@
     {
       "id": "M1",
       "title": "Currículo completo, store Dexie y dashboard responsive",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M0"],
       "summary": "Datos del currículo completo (curriculum.ts con todo el contenido detallado) + store de progreso Dexie + dashboard responsive.",
       "acceptance": [
