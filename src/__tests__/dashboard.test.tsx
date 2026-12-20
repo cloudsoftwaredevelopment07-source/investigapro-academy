@@ -7,6 +7,7 @@ import { useAcademyStore } from '../store/academyStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 import { useLabStore } from '../store/labStore'
+import { useOrganizationStore } from '../store/organizationStore'
 
 describe('dashboard y lectura de lecciones', () => {
   beforeEach(async () => {
@@ -28,6 +29,12 @@ describe('dashboard y lectura de lecciones', () => {
     })
     useLabStore.setState({
       results: [],
+      loaded: false,
+    })
+    useOrganizationStore.setState({
+      board: null,
+      timeline: null,
+      matrix: null,
       loaded: false,
     })
   })

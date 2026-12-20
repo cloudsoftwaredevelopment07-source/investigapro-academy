@@ -29,6 +29,11 @@ import { LabsHub } from '../labs/LabsHub'
 import { BayesLab } from '../labs/BayesLab'
 import { AdmiraltyLab } from '../labs/AdmiraltyLab'
 import { MicroexpressionLab } from '../labs/MicroexpressionLab'
+import { OrganizationHub, type OrganizationTool } from '../labs/OrganizationHub'
+import { EvidenceBoardLab } from '../labs/EvidenceBoardLab'
+import { TimelineLab } from '../labs/TimelineLab'
+import { AssociationMatrixLab } from '../labs/AssociationMatrixLab'
+import { useOrganizationStore } from '../../store/organizationStore'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -44,6 +49,8 @@ type View =
   | { name: 'quiz'; moduleId: string }
   | { name: 'labs' }
   | { name: 'lab'; labId: LabId }
+  | { name: 'organization' }
+  | { name: 'org-tool'; tool: OrganizationTool }
 
 const MODULE_LABS: Record<string, { labId: LabId; label: string }> = {
   m2: { labId: 'bayes', label: 'Abrir calculadora Bayesiana' },
@@ -66,11 +73,20 @@ export function AppShell() {
   const labResults = useLabStore((state) => state.results)
   const loadLabResults = useLabStore((state) => state.loadResults)
   const recordLabResult = useLabStore((state) => state.recordResult)
+  const board = useOrganizationStore((state) => state.board)
+  const timeline = useOrganizationStore((state) => state.timeline)
+  const matrix = useOrganizationStore((state) => state.matrix)
+  const loadOrganization = useOrganizationStore((state) => state.loadAll)
+  const persistBoard = useOrganizationStore((state) => state.persistBoard)
+  const persistTimeline = useOrganizationStore((state) => state.persistTimeline)
+  const persistMatrix = useOrganizationStore((state) => state.persistMatrix)
   const [view, setView] = useState<View>({ name: 'dashboard' })
 
   useEffect(() => {
-    void initializeLocalAcademy().then(() => Promise.all([loadProgress(), loadAttempts(), loadLabResults()]))
-  }, [initializeLocalAcademy, loadAttempts, loadLabResults, loadProgress])
+    void initializeLocalAcademy().then(() =>
+      Promise.all([loadProgress(), loadAttempts(), loadLabResults(), loadOrganization()]),
+    )
+  }, [initializeLocalAcademy, loadAttempts, loadLabResults, loadOrganization, loadProgress])
 
   const overall = useMemo(() => summarizeOverallProgress(records), [records])
   const nextLesson = useMemo(() => {
@@ -197,6 +213,26 @@ export function AppShell() {
               </button>
             </section>
 
+            <section
+              aria-labelledby="organizacion-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="organizacion-heading" className="text-xl font-semibold text-white">
+                Organización de información
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Construye el tablero de evidencias, el timeline y la matriz de asociación del caso del
+                aviso vecinal. El trabajo se guarda en este dispositivo.
+              </p>
+              <button
+                type="button"
+                onClick={() => setView({ name: 'organization' })}
+                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Abrir herramientas de organización
+              </button>
+            </section>
+
             <section aria-labelledby="programa-heading" className="space-y-4">
               <div className="flex items-center gap-2">
                 <BookOpenCheck className="h-5 w-5 text-amber-400" aria-hidden="true" />
@@ -319,11 +355,15 @@ export function AppShell() {
             onOpenLesson={(lessonId) => void openLesson(activeModule.id, lessonId)}
             onOpenQuiz={() => setView({ name: 'quiz', moduleId: activeModule.id })}
             onOpenLab={
-              moduleLab
-                ? () => setView({ name: 'lab', labId: moduleLab.labId })
-                : undefined
+              activeModule.id === 'm4'
+                ? () => setView({ name: 'organization' })
+                : moduleLab
+                  ? () => setView({ name: 'lab', labId: moduleLab.labId })
+                  : undefined
             }
-            labButtonLabel={moduleLab?.label}
+            labButtonLabel={
+              activeModule.id === 'm4' ? 'Abrir tablero, timeline y matriz' : moduleLab?.label
+            }
           />
         ) : null}
 
@@ -377,6 +417,37 @@ export function AppShell() {
             onComplete={async (scorePercent, summary) => {
               await recordLabResult('microexpressions', scorePercent, summary)
             }}
+          />
+        ) : null}
+
+        {view.name === 'organization' ? (
+          <OrganizationHub
+            onBack={() => setView({ name: 'dashboard' })}
+            onOpenTool={(tool) => setView({ name: 'org-tool', tool })}
+          />
+        ) : null}
+
+        {view.name === 'org-tool' && view.tool === 'board' && board ? (
+          <EvidenceBoardLab
+            board={board}
+            onBack={() => setView({ name: 'organization' })}
+            onChange={persistBoard}
+          />
+        ) : null}
+
+        {view.name === 'org-tool' && view.tool === 'timeline' && timeline ? (
+          <TimelineLab
+            timeline={timeline}
+            onBack={() => setView({ name: 'organization' })}
+            onChange={persistTimeline}
+          />
+        ) : null}
+
+        {view.name === 'org-tool' && view.tool === 'matrix' && matrix ? (
+          <AssociationMatrixLab
+            matrix={matrix}
+            onBack={() => setView({ name: 'organization' })}
+            onChange={persistMatrix}
           />
         ) : null}
       </main>

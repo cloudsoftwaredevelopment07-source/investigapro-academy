@@ -62,7 +62,7 @@
     {
       "id": "M4",
       "title": "Tablero de evidencias, timeline y matrices de asociación",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M3"],
       "summary": "Tablero de evidencias drag-and-drop + timeline interactivo + matrices de asociación.",
       "acceptance": [

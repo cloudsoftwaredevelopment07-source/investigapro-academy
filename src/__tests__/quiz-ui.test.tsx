@@ -8,6 +8,7 @@ import { useAcademyStore } from '../store/academyStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 import { useLabStore } from '../store/labStore'
+import { useOrganizationStore } from '../store/organizationStore'
 
 describe('quiz de módulo en la interfaz', () => {
   beforeEach(async () => {
@@ -29,6 +30,12 @@ describe('quiz de módulo en la interfaz', () => {
     })
     useLabStore.setState({
       results: [],
+      loaded: false,
+    })
+    useOrganizationStore.setState({
+      board: null,
+      timeline: null,
+      matrix: null,
       loaded: false,
     })
   })
