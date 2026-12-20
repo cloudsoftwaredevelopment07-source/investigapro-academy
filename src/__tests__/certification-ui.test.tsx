@@ -44,7 +44,7 @@ describe('centro de certificación en la interfaz', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Abrir centro de certificación' }))
     expect(await screen.findByRole('heading', { name: 'Centro de certificación' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Rendir examen integrado' }))
+    await user.click(await screen.findByRole('button', { name: 'Rendir examen integrado' }))
     expect(await screen.findByRole('heading', { name: 'Examen teórico y práctico integrado' })).toBeInTheDocument()
 
     for (const question of FINAL_EXAM.questions) {

@@ -3,9 +3,9 @@
  * Puerta de verificación persistente de InvestigaPro Academy.
  * Comprueba harness, contrato de hitos, TypeScript, tests y build.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const root = resolve(process.cwd())
 
@@ -178,5 +178,19 @@ ok('npm test')
 
 run('npm', ['run', 'build'])
 ok('npm run build')
+
+const budgetKb = 500
+const assetsDir = resolve(root, 'dist/assets')
+if (!existsSync(assetsDir)) {
+  fail('falta dist/assets tras el build')
+}
+for (const file of readdirSync(assetsDir)) {
+  if (!file.endsWith('.js')) continue
+  const kb = statSync(join(assetsDir, file)).size / 1024
+  if (kb > budgetKb) {
+    fail(`chunk ${file} mide ${kb.toFixed(1)} kB; presupuesto ${budgetKb} kB`)
+  }
+}
+ok(`chunks JS ≤ ${budgetKb} kB`)
 
 console.log('\nverify:checkpoint PASS — harness, tipos, tests y build en verde')

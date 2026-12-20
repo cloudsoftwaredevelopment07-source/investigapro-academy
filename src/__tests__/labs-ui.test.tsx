@@ -65,7 +65,7 @@ describe('laboratorios interactivos en la interfaz', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Abrir laboratorios' }))
     expect(await screen.findByRole('heading', { name: 'Laboratorios interactivos' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Abrir Calculadora Bayesiana' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Calculadora Bayesiana' }))
 
     expect(await screen.findByRole('heading', { name: 'Calculadora Bayesiana' })).toBeInTheDocument()
     expect(screen.queryByText(/Posterior P\(H\|E\) = 33.3 %/)).not.toBeInTheDocument()
@@ -86,7 +86,7 @@ describe('laboratorios interactivos en la interfaz', () => {
 
     render(<App />)
     await user.click(await screen.findByRole('button', { name: 'Estudiar M3' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir grading Admiralty' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir grading Admiralty' }))
 
     expect(await screen.findByRole('heading', { name: 'Grading Admiralty/NATO' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Fiabilidad de la fuente' })).toBeInTheDocument()
@@ -107,7 +107,7 @@ describe('laboratorios interactivos en la interfaz', () => {
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Estudiar M5' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir entrenador de microexpresiones' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir entrenador de microexpresiones' }))
 
     expect(await screen.findByRole('heading', { name: 'Entrenador de microexpresiones' })).toBeInTheDocument()
     expect(screen.getByText(/carece de validez diagnóstica robusta/)).toBeInTheDocument()

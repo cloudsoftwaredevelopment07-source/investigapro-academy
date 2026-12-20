@@ -45,7 +45,7 @@ describe('casos progresivos en la interfaz', () => {
     expect(await screen.findByRole('heading', { name: 'Casos progresivos integrados' })).toBeInTheDocument()
     expect(screen.getByText(/Se desbloquea al cerrar el caso simple/)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Abrir Cartel de agua no potable' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Cartel de agua no potable' }))
     expect(await screen.findByRole('heading', { name: 'Cartel de agua no potable' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('checkbox', { name: /He leído el requerimiento/ }))
@@ -75,7 +75,7 @@ describe('casos progresivos en la interfaz', () => {
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Estudiar M8' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir casos integrados' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir casos integrados' }))
     expect(await screen.findByRole('heading', { name: 'Casos progresivos integrados' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Abrir Tres cuentas/ })).not.toBeInTheDocument()
     expect(screen.getByText(/Se desbloquea al cerrar el caso simple/)).toBeInTheDocument()
