@@ -64,3 +64,10 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 37. **Desbloqueo en el aula.** El siguiente módulo de la ruta se abre al completar todas las lecciones del anterior o al aprobar su quiz (80 %). El tablero sigue permitiendo consultar cualquier módulo.
 38. **Dexie v8.** Se añade `studyPreferences` para la ruta activa, sin alterar las tablas anteriores.
 39. **Mapa del ciclo.** El laboratorio curricular de M1 queda navegable: seis fases en orden y un checklist ético que exige rechazar la recolección ilícita.
+
+## 2026-12-20 — M8
+
+40. **Dexie v9.** Se añaden `examAttempts` y `certificates`. El nombre del titular se guarda en `meta` con clave `certificate-holder`, sin alterar las tablas anteriores.
+41. **Puerta ética.** La pregunta práctica de contraseña filtrada (`p-ethics`) es un ethics gate: un error impide certificar aunque el resto sume 90 %.
+42. **Impresión local.** La constancia se imprime con `window.print()` y CSS `@media print`. No se añade librería PDF ni se sube el documento.
+43. **Emisión vs índice.** El índice multidimensional se muestra en el centro y en la constancia, pero no bloquea la emisión. Solo el examen aprobado y la puerta ética habilitan la constancia.

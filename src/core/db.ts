@@ -80,6 +80,21 @@ export interface StudyPreferencesRecord {
   updatedAt: string
 }
 
+export interface ExamAttemptRecord {
+  id: string
+  percent: number
+  passed: boolean
+  ethicsFail: boolean
+  submittedAt: string
+  payload: string
+}
+
+export interface CertificateRecord {
+  id: string
+  issuedAt: string
+  payload: string
+}
+
 export class InvestigaProDB extends Dexie {
   meta!: Table<AcademyMetaRecord, string>
   lessonProgress!: Table<LessonProgressRecord, string>
@@ -93,6 +108,8 @@ export class InvestigaProDB extends Dexie {
   analysisInterviews!: Table<AnalysisRecord, string>
   caseRuns!: Table<CaseRunRecord, string>
   studyPreferences!: Table<StudyPreferencesRecord, string>
+  examAttempts!: Table<ExamAttemptRecord, string>
+  certificates!: Table<CertificateRecord, string>
 
   constructor() {
     super('investigaProAcademy')
@@ -161,6 +178,22 @@ export class InvestigaProDB extends Dexie {
       analysisInterviews: 'id, updatedAt',
       caseRuns: 'id, updatedAt',
       studyPreferences: 'id, pathId, updatedAt',
+    })
+    this.version(9).stores({
+      meta: 'id, updatedAt',
+      lessonProgress: 'lessonId, moduleId, status, updatedAt',
+      quizAttempts: 'id, moduleId, submittedAt, passed',
+      labResults: 'id, labId, completedAt',
+      organizationBoards: 'id, updatedAt',
+      organizationTimelines: 'id, updatedAt',
+      organizationMatrices: 'id, updatedAt',
+      analysisAch: 'id, updatedAt',
+      analysisAssumptions: 'id, updatedAt',
+      analysisInterviews: 'id, updatedAt',
+      caseRuns: 'id, updatedAt',
+      studyPreferences: 'id, pathId, updatedAt',
+      examAttempts: 'id, submittedAt, passed',
+      certificates: 'id, issuedAt',
     })
   }
 }

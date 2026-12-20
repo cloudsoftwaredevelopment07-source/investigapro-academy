@@ -9,6 +9,7 @@ import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
 import { usePathStore } from '../store/pathStore'
+import { useCertificationStore } from '../store/certificationStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 import { useProgressStore } from '../store/progressStore'
@@ -29,6 +30,7 @@ describe('herramientas de organización en la interfaz', () => {
       loaded: false,
     })
     usePathStore.setState({ pathId: 'integral', loaded: false })
+    useCertificationStore.setState({ attempts: [], certificates: [], holderName: '', loaded: false })
   })
 
   it('clasifica una evidencia en el tablero y persiste la zona', async () => {

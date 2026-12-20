@@ -11,6 +11,7 @@ import { useCaseStore } from '../store/caseStore'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { usePathStore } from '../store/pathStore'
+import { useCertificationStore } from '../store/certificationStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 
@@ -28,6 +29,7 @@ async function resetStores() {
     loaded: false,
   })
   usePathStore.setState({ pathId: 'integral', loaded: false })
+  useCertificationStore.setState({ attempts: [], certificates: [], holderName: '', loaded: false })
 }
 
 describe('aula virtual y selector de ruta', () => {

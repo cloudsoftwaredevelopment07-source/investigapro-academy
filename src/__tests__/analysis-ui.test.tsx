@@ -7,6 +7,7 @@ import { useAcademyStore } from '../store/academyStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
 import { usePathStore } from '../store/pathStore'
+import { useCertificationStore } from '../store/certificationStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 import { useLabStore } from '../store/labStore'
@@ -28,6 +29,7 @@ async function resetStores() {
     loaded: false,
   })
   usePathStore.setState({ pathId: 'integral', loaded: false })
+  useCertificationStore.setState({ attempts: [], certificates: [], holderName: '', loaded: false })
 }
 
 describe('ACH, asunciones y PEACE en la interfaz', () => {

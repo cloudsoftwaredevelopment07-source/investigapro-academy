@@ -48,6 +48,9 @@ import { Classroom } from '../classroom/Classroom'
 import { CycleMapLab } from '../labs/CycleMapLab'
 import { CLASSROOM_LABS, type ClassroomDestination } from '../../core/paths'
 import { getStudyPath } from '../../data/paths'
+import { useCertificationStore } from '../../store/certificationStore'
+import { CertificationCenter } from '../certification/CertificationCenter'
+import { FinalExam } from '../certification/FinalExam'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -70,6 +73,8 @@ type View =
   | { name: 'cases' }
   | { name: 'case-run'; caseId: string }
   | { name: 'classroom' }
+  | { name: 'certification' }
+  | { name: 'final-exam' }
 
 const MODULE_LABS: Record<string, { labId: LabId; label: string }> = {
   m1: { labId: 'cycle', label: 'Abrir mapa del ciclo y checklist ético' },
@@ -113,6 +118,13 @@ export function AppShell() {
   const pathId = usePathStore((state) => state.pathId)
   const loadPath = usePathStore((state) => state.loadPath)
   const selectPath = usePathStore((state) => state.selectPath)
+  const examAttempts = useCertificationStore((state) => state.attempts)
+  const certificates = useCertificationStore((state) => state.certificates)
+  const holderName = useCertificationStore((state) => state.holderName)
+  const loadCertification = useCertificationStore((state) => state.loadAll)
+  const submitExam = useCertificationStore((state) => state.submitExam)
+  const issueCertificate = useCertificationStore((state) => state.issueCertificate)
+  const setHolderName = useCertificationStore((state) => state.setHolderName)
   const [view, setView] = useState<View>({ name: 'dashboard' })
   const [fromClassroom, setFromClassroom] = useState(false)
 
@@ -126,6 +138,7 @@ export function AppShell() {
         loadAnalysis(),
         loadCases(),
         loadPath(),
+        loadCertification(),
       ]),
     )
   }, [
@@ -133,6 +146,7 @@ export function AppShell() {
     loadAttempts,
     loadAnalysis,
     loadCases,
+    loadCertification,
     loadLabResults,
     loadOrganization,
     loadPath,
@@ -182,7 +196,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-950/95">
+      <header className="border-b border-slate-800 bg-slate-950/95 print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.22em] text-amber-400">
@@ -376,6 +390,29 @@ export function AppShell() {
                 className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir aula virtual
+              </button>
+            </section>
+
+            <section
+              aria-labelledby="certificacion-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="certificacion-heading" className="text-xl font-semibold text-white">
+                Centro de certificación
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Rinde el examen teórico-práctico, consulta el veredicto de dominio y genera una
+                constancia imprimible. Todo permanece en este dispositivo.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFromClassroom(false)
+                  setView({ name: 'certification' })
+                }}
+                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Abrir centro de certificación
               </button>
             </section>
 
@@ -638,6 +675,31 @@ export function AppShell() {
             session={peace}
             onBack={() => setView({ name: 'analysis' })}
             onChange={persistPeace}
+          />
+        ) : null}
+
+        {view.name === 'certification' ? (
+          <CertificationCenter
+            competency={competency}
+            lastAttempt={examAttempts[0] ?? null}
+            certificate={certificates[0] ?? null}
+            holderName={holderName}
+            onBack={() => setView({ name: 'dashboard' })}
+            onOpenExam={() => setView({ name: 'final-exam' })}
+            onHolderName={setHolderName}
+            onIssue={async (certificate) => {
+              await issueCertificate(certificate)
+            }}
+          />
+        ) : null}
+
+        {view.name === 'final-exam' ? (
+          <FinalExam
+            lastAttempt={examAttempts[0] ?? null}
+            onBack={() => setView({ name: 'certification' })}
+            onSubmit={async (grade) => {
+              await submitExam(grade)
+            }}
           />
         ) : null}
 

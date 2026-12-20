@@ -115,7 +115,7 @@
     {
       "id": "M8",
       "title": "Certificación, examen final y constancia imprimible",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M7"],
       "summary": "Centro de certificación, examen final integrador y generador de reporte/constancia imprimible.",
       "acceptance": [

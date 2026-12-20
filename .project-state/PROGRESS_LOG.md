@@ -401,3 +401,49 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M8** — Certificación, examen final y constancia imprimible. Dependencia M7: verified.
+
+## 2026-12-20 — Cierre de M8
+
+Hito: **M8 — Certificación, examen final y constancia imprimible**  
+Estado final: **verified**  
+Rama: `cursor/m8-certification-exam-0dab`
+
+### Implementado
+
+- Examen integrado de 10 ítems (5 teóricos + 5 prácticos, dos por dimensión) en `src/data/exam.ts`, umbral 80 % y puerta ética en `p-ethics` (`src/core/exam.ts`).
+- Centro de certificación con veredicto, índice multidimensional de quizzes y emisión de constancia local (`src/components/certification/`).
+- Constancia imprimible 100 % local: `window.print()`, CSS `@media print`, disclaimer de que no es título oficial. Dexie v9 `examAttempts` / `certificates`.
+- Pruebas nuevas: `exam-grade.test.ts`, `certificate.test.ts`, `certification-store.test.ts`, `certification-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  34 passed (34)
+Tests  84 passed (84)
+```
+
+`npm run build`:
+
+```
+✓ 2014 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: centro, examen, constancia de Ana Ruiz e “Imprimir constancia” usables, consola sin errores, ancho igual al viewport.
+- Recarga en 360 px conserva el intento aprobado y la constancia (IndexedDB).
+
+### Siguiente hito
+
+**M9** — Auditoría de rendimiento, UX responsive y verificación de producción. Dependencia M8: verified.

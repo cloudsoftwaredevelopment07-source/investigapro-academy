@@ -7,6 +7,7 @@ import { useAcademyStore } from '../store/academyStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
 import { usePathStore } from '../store/pathStore'
+import { useCertificationStore } from '../store/certificationStore'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useProgressStore } from '../store/progressStore'
@@ -28,6 +29,7 @@ async function resetStores() {
     loaded: false,
   })
   usePathStore.setState({ pathId: 'integral', loaded: false })
+  useCertificationStore.setState({ attempts: [], certificates: [], holderName: '', loaded: false })
 }
 
 describe('casos progresivos en la interfaz', () => {
