@@ -12,6 +12,7 @@ import { useQuizStore } from '../store/quizStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
+import { usePathStore } from '../store/pathStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 
@@ -53,6 +54,7 @@ describe('laboratorios interactivos en la interfaz', () => {
       runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
       loaded: false,
     })
+    usePathStore.setState({ pathId: 'integral', loaded: false })
   })
 
   it('abre la calculadora Bayesiana, comprueba un posterior y persiste el resultado', async () => {

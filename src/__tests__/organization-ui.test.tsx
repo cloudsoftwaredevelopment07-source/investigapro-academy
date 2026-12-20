@@ -8,6 +8,7 @@ import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
+import { usePathStore } from '../store/pathStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 import { useProgressStore } from '../store/progressStore'
@@ -27,6 +28,7 @@ describe('herramientas de organización en la interfaz', () => {
       runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
       loaded: false,
     })
+    usePathStore.setState({ pathId: 'integral', loaded: false })
   })
 
   it('clasifica una evidencia en el tablero y persiste la zona', async () => {

@@ -10,6 +10,11 @@ interface LabsHubProps {
 
 const LABS: Array<{ id: LabId; title: string; summary: string }> = [
   {
+    id: 'cycle',
+    title: 'Mapa del ciclo de inteligencia',
+    summary: 'Seis fases en orden, producto de cada fase y checklist ético inicial.',
+  },
+  {
     id: 'bayes',
     title: 'Calculadora Bayesiana',
     summary: 'Prior, verosimilitud, posterior y casos guiados con tasa base.',
@@ -40,10 +45,11 @@ export function LabsHub({ results, onBack, onOpenLab }: LabsHubProps) {
       <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8">
         <h2 className="text-2xl font-semibold text-white">Laboratorios interactivos</h2>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
-          Practica Bayes, Admiralty y observación de clusters. Los resultados se guardan en este dispositivo.
+          Practica el ciclo, Bayes, Admiralty y observación de clusters. Los resultados se guardan en este
+          dispositivo.
         </p>
       </header>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {LABS.map((lab) => {
           const best = bestLabScore(results, lab.id)
           return (

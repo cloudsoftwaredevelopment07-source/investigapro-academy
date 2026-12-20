@@ -6,6 +6,7 @@ import { db } from '../core/db'
 import { useAcademyStore } from '../store/academyStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
+import { usePathStore } from '../store/pathStore'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useProgressStore } from '../store/progressStore'
@@ -26,6 +27,7 @@ async function resetStores() {
     runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
     loaded: false,
   })
+  usePathStore.setState({ pathId: 'integral', loaded: false })
 }
 
 describe('casos progresivos en la interfaz', () => {

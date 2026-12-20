@@ -11,6 +11,7 @@ import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
+import { usePathStore } from '../store/pathStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 
@@ -52,6 +53,7 @@ describe('quiz de módulo en la interfaz', () => {
       runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
       loaded: false,
     })
+    usePathStore.setState({ pathId: 'integral', loaded: false })
   })
 
   it('permite rendir el quiz de M1, persistir el intento y mostrar dominio', async () => {

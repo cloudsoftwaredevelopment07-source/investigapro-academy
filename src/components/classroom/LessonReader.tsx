@@ -7,9 +7,10 @@ interface LessonReaderProps {
   status: LessonProgressStatus
   onBack: () => void
   onComplete: () => void
+  backLabel?: string
 }
 
-export function LessonReader({ lesson, status, onBack, onComplete }: LessonReaderProps) {
+export function LessonReader({ lesson, status, onBack, onComplete, backLabel = 'Volver al módulo' }: LessonReaderProps) {
   return (
     <article className="space-y-6">
       <button
@@ -18,7 +19,7 @@ export function LessonReader({ lesson, status, onBack, onComplete }: LessonReade
         className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:border-amber-400/50"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver al módulo
+        {backLabel}
       </button>
 
       <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8">

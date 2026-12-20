@@ -102,7 +102,7 @@
     {
       "id": "M7",
       "title": "Aula virtual completa y selector de ruta",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M6"],
       "summary": "Aula virtual completa (todas las lecciones + labs) + selector de ruta (Fundamentos / Avanzado / Integral).",
       "acceptance": [
