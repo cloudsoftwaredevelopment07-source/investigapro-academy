@@ -58,12 +58,13 @@ export function CertificationCenter({
       <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8 print:hidden">
         <h2 className="text-2xl font-semibold text-white">Centro de certificación</h2>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
-          El veredicto combina el examen integrado (teoría + práctica, umbral 80 %) y el índice
-          multidimensional de los quizzes de módulo. Un fallo ético grave no se certifica. La constancia
-          se genera en este dispositivo e imprime en local.
+          El veredicto de certificación es el examen integrado (teoría + práctica, umbral 80 %) con
+          puerta ética. El índice de las cinco tarjetas refleja los quizzes de módulo, no este examen,
+          y no bloquea la constancia. Un fallo ético grave no se certifica. La constancia se genera en
+          este dispositivo e imprime en local.
         </p>
         <p className="mt-3 text-sm text-emerald-400">
-          Índice: {competency.overall}/100
+          Índice de quizzes: {competency.overall}/100
           {competency.recommendedMastery ? ' · umbral recomendado alcanzado' : ' · umbral recomendado 80 %'}
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -101,7 +102,7 @@ export function CertificationCenter({
         <button
           type="button"
           onClick={onOpenExam}
-          className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950"
+          className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950"
         >
           {lastAttempt ? 'Repetir examen integrado' : 'Rendir examen integrado'}
         </button>
@@ -130,7 +131,7 @@ export function CertificationCenter({
           type="button"
           onClick={() => void issue()}
           disabled={!eligible}
-          className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+          className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
         >
           Generar constancia local
         </button>
@@ -142,7 +143,7 @@ export function CertificationCenter({
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-400 print:hidden"
+            className="min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 print:hidden"
           >
             Imprimir constancia
           </button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   BookOpenCheck,
@@ -17,6 +17,7 @@ import { CURRICULUM, getAllLessons, getLessonById, getModuleById } from '../../d
 import { getQuizByModuleId } from '../../data/quizzes'
 import { summarizeModuleProgress, summarizeOverallProgress, statusForLesson } from '../../core/progress'
 import { bestAttemptsByModule, computeCompetencyIndex, moduleMasteryVerdict } from '../../core/scoring'
+import { MAIN_CONTENT_ID, SKIP_LINK_LABEL } from '../../core/production'
 import { useAcademyStore } from '../../store/academyStore'
 import { useProgressStore } from '../../store/progressStore'
 import { useQuizStore } from '../../store/quizStore'
@@ -25,32 +26,37 @@ import type { LabId } from '../../core/db'
 import { LessonReader } from '../classroom/LessonReader'
 import { ModuleLessons } from '../classroom/ModuleLessons'
 import { ModuleQuiz } from '../classroom/ModuleQuiz'
-import { LabsHub } from '../labs/LabsHub'
-import { BayesLab } from '../labs/BayesLab'
-import { AdmiraltyLab } from '../labs/AdmiraltyLab'
-import { MicroexpressionLab } from '../labs/MicroexpressionLab'
-import { OrganizationHub, type OrganizationTool } from '../labs/OrganizationHub'
-import { EvidenceBoardLab } from '../labs/EvidenceBoardLab'
-import { TimelineLab } from '../labs/TimelineLab'
-import { AssociationMatrixLab } from '../labs/AssociationMatrixLab'
+import type { OrganizationTool } from '../labs/OrganizationHub'
 import { useOrganizationStore } from '../../store/organizationStore'
-import { AnalysisHub, type AnalysisTool } from '../labs/AnalysisHub'
-import { AchLab } from '../labs/AchLab'
-import { AssumptionsLab } from '../labs/AssumptionsLab'
-import { PeaceLab } from '../labs/PeaceLab'
+import type { AnalysisTool } from '../labs/AnalysisHub'
 import { useAnalysisStore } from '../../store/analysisStore'
 import { useCaseStore } from '../../store/caseStore'
-import { CasesHub } from '../cases/CasesHub'
-import { CaseRunner } from '../cases/CaseRunner'
 import { getCaseById } from '../../data/cases'
 import { usePathStore } from '../../store/pathStore'
-import { Classroom } from '../classroom/Classroom'
-import { CycleMapLab } from '../labs/CycleMapLab'
 import { CLASSROOM_LABS, type ClassroomDestination } from '../../core/paths'
 import { getStudyPath } from '../../data/paths'
 import { useCertificationStore } from '../../store/certificationStore'
-import { CertificationCenter } from '../certification/CertificationCenter'
-import { FinalExam } from '../certification/FinalExam'
+import { ViewFallback } from './ViewFallback'
+import {
+  AchLab,
+  AdmiraltyLab,
+  AnalysisHub,
+  AssociationMatrixLab,
+  AssumptionsLab,
+  BayesLab,
+  CaseRunner,
+  CasesHub,
+  CertificationCenter,
+  Classroom,
+  CycleMapLab,
+  EvidenceBoardLab,
+  FinalExam,
+  LabsHub,
+  MicroexpressionLab,
+  OrganizationHub,
+  PeaceLab,
+  TimelineLab,
+} from './lazyViews'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -195,8 +201,11 @@ export function AppShell() {
   const bestAttempts = useMemo(() => bestAttemptsByModule(attempts), [attempts])
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-950/95 print:hidden">
+    <div className="min-h-screen overflow-x-clip bg-slate-950 text-slate-100">
+      <a href={`#${MAIN_CONTENT_ID}`} className="skip-link print:hidden">
+        {SKIP_LINK_LABEL}
+      </a>
+      <header className="relative z-20 border-b border-slate-800 bg-slate-950/95 print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.22em] text-amber-400">
@@ -222,7 +231,11 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 outline-none"
+      >
         {view.name === 'dashboard' ? (
           <>
             <motion.section
@@ -265,7 +278,7 @@ export function AppShell() {
                 <button
                   type="button"
                   onClick={() => void openLesson(nextLesson.moduleId, nextLesson.id)}
-                  className="mt-4 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-400"
+                  className="mt-4 min-h-11 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-400"
                 >
                   Continuar: {nextLesson.code} {nextLesson.title}
                 </button>
@@ -293,7 +306,7 @@ export function AppShell() {
                   setFromClassroom(false)
                   setView({ name: 'labs' })
                 }}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir laboratorios
               </button>
@@ -316,7 +329,7 @@ export function AppShell() {
                   setFromClassroom(false)
                   setView({ name: 'organization' })
                 }}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir herramientas de organización
               </button>
@@ -339,7 +352,7 @@ export function AppShell() {
                   setFromClassroom(false)
                   setView({ name: 'analysis' })
                 }}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir ACH, asunciones y PEACE
               </button>
@@ -363,7 +376,7 @@ export function AppShell() {
                   setFromClassroom(false)
                   setView({ name: 'cases' })
                 }}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir casos progresivos
               </button>
@@ -387,7 +400,7 @@ export function AppShell() {
                   setFromClassroom(true)
                   setView({ name: 'classroom' })
                 }}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir aula virtual
               </button>
@@ -410,7 +423,7 @@ export function AppShell() {
                   setFromClassroom(false)
                   setView({ name: 'certification' })
                 }}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir centro de certificación
               </button>
@@ -464,7 +477,7 @@ export function AppShell() {
                           setFromClassroom(false)
                           setView({ name: 'module', moduleId: module.id })
                         }}
-                        className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                        className="mt-4 min-h-11 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
                       >
                         Estudiar {module.code}
                       </button>
@@ -576,6 +589,7 @@ export function AppShell() {
           />
         ) : null}
 
+        <Suspense fallback={<ViewFallback />}>
         {view.name === 'labs' ? (
           <LabsHub
             results={labResults}
@@ -751,6 +765,7 @@ export function AppShell() {
             )
           })()
         ) : null}
+        </Suspense>
       </main>
     </div>
   )

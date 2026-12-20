@@ -42,7 +42,7 @@ describe('ACH, asunciones y PEACE en la interfaz', () => {
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Abrir ACH, asunciones y PEACE' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir Matriz ACH' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Matriz ACH' }))
     expect(await screen.findByRole('heading', { name: 'Matriz ACH' })).toBeInTheDocument()
 
     await user.selectOptions(
@@ -61,7 +61,7 @@ describe('ACH, asunciones y PEACE en la interfaz', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Estudiar M6' }))
     await user.click(screen.getByRole('button', { name: 'Abrir ACH y asunciones clave' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir Key Assumptions Check' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Key Assumptions Check' }))
 
     expect(await screen.findByRole('heading', { name: 'Key Assumptions Check' })).toBeInTheDocument()
     const field = screen.getByLabelText(/Indicador de ruptura de El aviso municipal/)
@@ -74,7 +74,7 @@ describe('ACH, asunciones y PEACE en la interfaz', () => {
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Abrir ACH, asunciones y PEACE' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir Simulador PEACE' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Simulador PEACE' }))
     expect(await screen.findByRole('heading', { name: 'Simulador PEACE + Cognitive Interview' })).toBeInTheDocument()
 
     await user.click(

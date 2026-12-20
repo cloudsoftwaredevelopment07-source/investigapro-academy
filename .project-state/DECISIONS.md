@@ -71,3 +71,9 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 41. **Puerta ética.** La pregunta práctica de contraseña filtrada (`p-ethics`) es un ethics gate: un error impide certificar aunque el resto sume 90 %.
 42. **Impresión local.** La constancia se imprime con `window.print()` y CSS `@media print`. No se añade librería PDF ni se sube el documento.
 43. **Emisión vs índice.** El índice multidimensional se muestra en el centro y en la constancia, pero no bloquea la emisión. Solo el examen aprobado y la puerta ética habilitan la constancia.
+
+## 2026-12-20 — M9
+
+44. **Code-split.** Labs, organización, análisis, casos, aula y certificación se cargan con `React.lazy`. Vite parte vendors (`react`, `motion`, `dexie`). El checkpoint falla si un chunk JS supera 500 kB.
+45. **Área táctil.** Los botones tienen `min-height: 2.75rem` (44 px). El HTML recorta overflow-x y respeta `prefers-reduced-motion`.
+46. **Salto al contenido.** Enlace “Saltar al contenido” hacia `#contenido` con `tabIndex={-1}` en `<main>` para teclado.

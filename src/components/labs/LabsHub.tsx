@@ -53,7 +53,7 @@ export function LabsHub({ results, onBack, onOpenLab }: LabsHubProps) {
         {LABS.map((lab) => {
           const best = bestLabScore(results, lab.id)
           return (
-            <article key={lab.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel">
+            <article key={lab.id} className="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel">
               <h3 className="text-lg font-semibold text-white">{lab.title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-300">{lab.summary}</p>
               <p className="mt-3 text-sm text-emerald-400">
@@ -62,7 +62,7 @@ export function LabsHub({ results, onBack, onOpenLab }: LabsHubProps) {
               <button
                 type="button"
                 onClick={() => onOpenLab(lab.id)}
-                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950"
+                className="mt-auto pt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950"
               >
                 Abrir {lab.title}
               </button>

@@ -128,7 +128,7 @@
     {
       "id": "M9",
       "title": "Auditoría de rendimiento, UX responsive y verificación de producción",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M8"],
       "summary": "Auditoría de rendimiento y UX responsive, pulido visual, pruebas E2E visuales y verificación final de producción.",
       "acceptance": [

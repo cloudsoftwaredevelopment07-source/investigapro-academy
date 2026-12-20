@@ -8,6 +8,7 @@ describe('InvestigaPro Academy smoke', () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'InvestigaPro Academy' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido')
     expect(screen.getByRole('heading', { name: 'Programa de ocho módulos' })).toBeInTheDocument()
     expect(ACADEMY_MODULES).toHaveLength(8)
 

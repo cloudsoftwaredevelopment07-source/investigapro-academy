@@ -38,7 +38,7 @@ describe('herramientas de organización en la interfaz', () => {
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Abrir herramientas de organización' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir Tablero de evidencias' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Tablero de evidencias' }))
     expect(await screen.findByRole('heading', { name: 'Tablero de evidencias' })).toBeInTheDocument()
 
     await user.selectOptions(
@@ -61,7 +61,7 @@ describe('herramientas de organización en la interfaz', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Estudiar M4' }))
     await user.click(screen.getByRole('button', { name: 'Abrir tablero, timeline y matriz' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir Timeline interactivo' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Timeline interactivo' }))
 
     expect(await screen.findByRole('heading', { name: 'Timeline interactivo' })).toBeInTheDocument()
     expect(screen.getAllByText(/Hueco de/).length).toBeGreaterThanOrEqual(1)
@@ -81,7 +81,7 @@ describe('herramientas de organización en la interfaz', () => {
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Abrir herramientas de organización' }))
-    await user.click(screen.getByRole('button', { name: 'Abrir Matriz de asociación' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir Matriz de asociación' }))
     expect(await screen.findByRole('heading', { name: 'Matriz de asociación y link analysis' })).toBeInTheDocument()
 
     await user.selectOptions(

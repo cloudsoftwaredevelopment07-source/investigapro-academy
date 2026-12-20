@@ -75,7 +75,7 @@ describe('aula virtual y selector de ruta', () => {
     })
 
     expect(await screen.findByRole('button', { name: 'Rendir quiz de M2' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Abrir mapa del ciclo y checklist ético' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir mapa del ciclo y checklist ético' }))
     expect(await screen.findByRole('heading', { name: 'Mapa del ciclo de inteligencia' })).toBeInTheDocument()
     expect(screen.getByText(/Determinar, con fuentes públicas y en 48 horas/)).toBeInTheDocument()
 

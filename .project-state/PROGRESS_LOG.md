@@ -447,3 +447,53 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M9** — Auditoría de rendimiento, UX responsive y verificación de producción. Dependencia M8: verified.
+
+## 2026-12-20 — Cierre de M9
+
+Hito: **M9 — Auditoría de rendimiento, UX responsive y verificación de producción**  
+Estado final: **verified**  
+Rama: `cursor/m9-performance-ux-0dab`
+
+### Implementado
+
+- Code-split con `React.lazy` de labs, organización, análisis, casos, aula y certificación; chunks de vendor `react` / `motion` / `dexie`.
+- Presupuesto de 500 kB en `verify:checkpoint` (el chunk principal baja de 673 kB a 216 kB; sin aviso de Vite).
+- UX: salto al contenido, `min-height` 44 px en botones, `overflow-x: clip`, `prefers-reduced-motion`, `tabIndex={-1}` en `#contenido`.
+- Texto del centro de certificación distingue índice de quizzes vs examen. Pruebas nuevas: `production.test.ts`, `responsive-ui.test.tsx`. Tests previos intactos (solo `findByRole` para esperar chunks).
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  36 passed (36)
+Tests  88 passed (88)
+```
+
+`npm run build`:
+
+```
+✓ 2018 modules transformed.
+index-BbD0XQux.js  216.12 kB
+✓ built
+```
+verify:checkpoint OK — chunks JS ≤ 500 kB
+
+(sin aviso de chunk >500 kB)
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720, tablet 768×1024 y móvil 360×740: tablero, labs, aula y certificación usables, consola sin errores, ancho igual al viewport.
+- Skip-link “Saltar al contenido” presente. Botones de hub a 44 px en móvil.
+
+### Siguiente hito
+
+Ninguno. El plan M0–M9 está verified. La academia queda lista para Vercel.
