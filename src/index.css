@@ -24,3 +24,18 @@ body {
   outline: 2px solid #fbbf24;
   outline-offset: 3px;
 }
+
+@media print {
+  body {
+    background: #fff;
+    color: #0f172a;
+  }
+
+  #constancia-print,
+  #constancia-print * {
+    color: #0f172a !important;
+    background: #fff !important;
+    border-color: #0f172a !important;
+    box-shadow: none !important;
+  }
+}

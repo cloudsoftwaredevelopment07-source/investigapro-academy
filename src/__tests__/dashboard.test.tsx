@@ -11,6 +11,7 @@ import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
 import { usePathStore } from '../store/pathStore'
+import { useCertificationStore } from '../store/certificationStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 
@@ -53,6 +54,7 @@ describe('dashboard y lectura de lecciones', () => {
       loaded: false,
     })
     usePathStore.setState({ pathId: 'integral', loaded: false })
+    useCertificationStore.setState({ attempts: [], certificates: [], holderName: '', loaded: false })
   })
 
   it('muestra el tablero de progreso y permite abrir una lección real', async () => {
