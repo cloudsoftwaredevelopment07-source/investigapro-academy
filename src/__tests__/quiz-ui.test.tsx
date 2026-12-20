@@ -9,6 +9,7 @@ import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
+import { useAnalysisStore } from '../store/analysisStore'
 
 describe('quiz de módulo en la interfaz', () => {
   beforeEach(async () => {
@@ -36,6 +37,12 @@ describe('quiz de módulo en la interfaz', () => {
       board: null,
       timeline: null,
       matrix: null,
+      loaded: false,
+    })
+    useAnalysisStore.setState({
+      ach: null,
+      assumptions: null,
+      peace: null,
       loaded: false,
     })
   })

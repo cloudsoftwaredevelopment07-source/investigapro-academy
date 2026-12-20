@@ -6,6 +6,7 @@ import { db } from '../core/db'
 import { useAcademyStore } from '../store/academyStore'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
+import { useAnalysisStore } from '../store/analysisStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 
@@ -18,6 +19,7 @@ describe('herramientas de organización en la interfaz', () => {
     useQuizStore.setState({ attempts: [], loaded: false })
     useLabStore.setState({ results: [], loaded: false })
     useOrganizationStore.setState({ board: null, timeline: null, matrix: null, loaded: false })
+    useAnalysisStore.setState({ ach: null, assumptions: null, peace: null, loaded: false })
   })
 
   it('clasifica una evidencia en el tablero y persiste la zona', async () => {

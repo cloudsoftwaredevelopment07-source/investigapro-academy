@@ -43,3 +43,10 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 25. **Clasificación exigente.** El selector del tablero ofrece los cuatro tipos. Colocar un nodo en un tipo ajeno muestra un error en la propia tarjeta y no cuenta como colocado.
 26. **Arrastre y selector.** El tablero admite drag-and-drop y un selector por tarjeta, para que el ejercicio funcione en escritorio y desde 360 px.
 27. **Huecos y celdas vacías.** El timeline convierte huecos ≥ 90 min en preguntas de recolección. La matriz trata el vacío como dato y advierte que la centralidad no prueba autoría.
+
+## 2026-12-20 — M5
+
+28. **Caso ACH.** La matriz usa el corte de suministro con H1 mantenimiento, H2 fallo técnico y H3 sabotaje. El ranking mira inconsistencias, no el recuento de confirmaciones. “El servicio deja de responder” es evidencia no diagnóstica.
+29. **Dexie v6.** Se añaden `analysisAch`, `analysisAssumptions` y `analysisInterviews` sin alterar las tablas anteriores.
+30. **PEACE scripted.** El simulador recorre Planning, Engage, Account (contexto, pregunta abierta y challenge justo), Closure y Evaluate. Las sugestivas y la acusación prematura se penalizan.
+31. **Acceso.** El dashboard abre el hub de análisis. M6 enlaza ACH y asunciones. Admiralty de M3 sigue en el hub de laboratorios M3.

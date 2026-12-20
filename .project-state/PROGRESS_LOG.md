@@ -259,3 +259,51 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M5** — Matriz ACH + Key Assumptions Check + simulador de entrevista PEACE. Dependencia M4: verified.
+
+## 2026-12-20 — Cierre de M5
+
+Hito: **M5 — ACH, Key Assumptions Check y entrevista PEACE**  
+Estado final: **verified**  
+Rama: `cursor/m5-ach-peace-0dab`
+
+### Implementado
+
+- Motor ACH en `src/core/ach.ts`: consistencia/inconsistencia, diagnosticidad, ranking por inconsistencias y sensibilidad al retirar un ítem dudoso.
+- Key Assumptions Check en `src/core/assumptions.ts` con solidez, impacto, indicador de ruptura y lista de vigilancia.
+- Simulador PEACE + Cognitive Interview en `src/core/peace.ts` con las cinco fases, preguntas abiertas y challenge justo.
+- Caso “Corte de suministro: tres hipótesis rivales” y persistencia Dexie v6.
+- Acceso desde el dashboard y desde el módulo M6.
+- Pruebas nuevas: `analysis-ach.test.ts`, `analysis-assumptions.test.ts`, `analysis-peace.test.ts`, `analysis-store.test.ts`, `analysis-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  22 passed (22)
+Tests  58 passed (58)
+```
+
+`npm run build`:
+
+```
+✓ 1990 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: hub, ACH, asunciones y PEACE usables, consola sin errores, sin overflow de página.
+- La tabla ACH hace scroll interno en 360 px. El challenge justo y el foco en inconsistencias son visibles.
+
+### Siguiente hito
+
+**M6** — Casos progresivos integrados + debrief diagnóstico. Dependencia M5: verified.

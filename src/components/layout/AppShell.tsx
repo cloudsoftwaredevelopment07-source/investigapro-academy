@@ -34,6 +34,11 @@ import { EvidenceBoardLab } from '../labs/EvidenceBoardLab'
 import { TimelineLab } from '../labs/TimelineLab'
 import { AssociationMatrixLab } from '../labs/AssociationMatrixLab'
 import { useOrganizationStore } from '../../store/organizationStore'
+import { AnalysisHub, type AnalysisTool } from '../labs/AnalysisHub'
+import { AchLab } from '../labs/AchLab'
+import { AssumptionsLab } from '../labs/AssumptionsLab'
+import { PeaceLab } from '../labs/PeaceLab'
+import { useAnalysisStore } from '../../store/analysisStore'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -51,6 +56,8 @@ type View =
   | { name: 'lab'; labId: LabId }
   | { name: 'organization' }
   | { name: 'org-tool'; tool: OrganizationTool }
+  | { name: 'analysis' }
+  | { name: 'analysis-tool'; tool: AnalysisTool }
 
 const MODULE_LABS: Record<string, { labId: LabId; label: string }> = {
   m2: { labId: 'bayes', label: 'Abrir calculadora Bayesiana' },
@@ -80,13 +87,20 @@ export function AppShell() {
   const persistBoard = useOrganizationStore((state) => state.persistBoard)
   const persistTimeline = useOrganizationStore((state) => state.persistTimeline)
   const persistMatrix = useOrganizationStore((state) => state.persistMatrix)
+  const ach = useAnalysisStore((state) => state.ach)
+  const assumptions = useAnalysisStore((state) => state.assumptions)
+  const peace = useAnalysisStore((state) => state.peace)
+  const loadAnalysis = useAnalysisStore((state) => state.loadAll)
+  const persistAch = useAnalysisStore((state) => state.persistAch)
+  const persistAssumptions = useAnalysisStore((state) => state.persistAssumptions)
+  const persistPeace = useAnalysisStore((state) => state.persistPeace)
   const [view, setView] = useState<View>({ name: 'dashboard' })
 
   useEffect(() => {
     void initializeLocalAcademy().then(() =>
-      Promise.all([loadProgress(), loadAttempts(), loadLabResults(), loadOrganization()]),
+      Promise.all([loadProgress(), loadAttempts(), loadLabResults(), loadOrganization(), loadAnalysis()]),
     )
-  }, [initializeLocalAcademy, loadAttempts, loadLabResults, loadOrganization, loadProgress])
+  }, [initializeLocalAcademy, loadAttempts, loadAnalysis, loadLabResults, loadOrganization, loadProgress])
 
   const overall = useMemo(() => summarizeOverallProgress(records), [records])
   const nextLesson = useMemo(() => {
@@ -233,6 +247,26 @@ export function AppShell() {
               </button>
             </section>
 
+            <section
+              aria-labelledby="analisis-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="analisis-heading" className="text-xl font-semibold text-white">
+                Análisis estructurado y entrevista
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Compara hipótesis con ACH, revisa asunciones clave y conduce una entrevista PEACE con
+                Cognitive Interview. El trabajo se guarda en este dispositivo.
+              </p>
+              <button
+                type="button"
+                onClick={() => setView({ name: 'analysis' })}
+                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Abrir ACH, asunciones y PEACE
+              </button>
+            </section>
+
             <section aria-labelledby="programa-heading" className="space-y-4">
               <div className="flex items-center gap-2">
                 <BookOpenCheck className="h-5 w-5 text-amber-400" aria-hidden="true" />
@@ -357,12 +391,18 @@ export function AppShell() {
             onOpenLab={
               activeModule.id === 'm4'
                 ? () => setView({ name: 'organization' })
-                : moduleLab
-                  ? () => setView({ name: 'lab', labId: moduleLab.labId })
-                  : undefined
+                : activeModule.id === 'm6'
+                  ? () => setView({ name: 'analysis' })
+                  : moduleLab
+                    ? () => setView({ name: 'lab', labId: moduleLab.labId })
+                    : undefined
             }
             labButtonLabel={
-              activeModule.id === 'm4' ? 'Abrir tablero, timeline y matriz' : moduleLab?.label
+              activeModule.id === 'm4'
+                ? 'Abrir tablero, timeline y matriz'
+                : activeModule.id === 'm6'
+                  ? 'Abrir ACH y asunciones clave'
+                  : moduleLab?.label
             }
           />
         ) : null}
@@ -448,6 +488,33 @@ export function AppShell() {
             matrix={matrix}
             onBack={() => setView({ name: 'organization' })}
             onChange={persistMatrix}
+          />
+        ) : null}
+
+        {view.name === 'analysis' ? (
+          <AnalysisHub
+            onBack={() => setView({ name: 'dashboard' })}
+            onOpenTool={(tool) => setView({ name: 'analysis-tool', tool })}
+          />
+        ) : null}
+
+        {view.name === 'analysis-tool' && view.tool === 'ach' && ach ? (
+          <AchLab matrix={ach} onBack={() => setView({ name: 'analysis' })} onChange={persistAch} />
+        ) : null}
+
+        {view.name === 'analysis-tool' && view.tool === 'assumptions' && assumptions ? (
+          <AssumptionsLab
+            check={assumptions}
+            onBack={() => setView({ name: 'analysis' })}
+            onChange={persistAssumptions}
+          />
+        ) : null}
+
+        {view.name === 'analysis-tool' && view.tool === 'peace' && peace ? (
+          <PeaceLab
+            session={peace}
+            onBack={() => setView({ name: 'analysis' })}
+            onChange={persistPeace}
           />
         ) : null}
       </main>
