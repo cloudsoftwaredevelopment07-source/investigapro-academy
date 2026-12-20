@@ -49,7 +49,7 @@
     {
       "id": "M3",
       "title": "Laboratorios: Bayes, Admiralty y microexpresiones",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M2"],
       "summary": "Laboratorios interactivos: Calculadora Bayesiana, grading Admiralty, entrenador de microexpresiones.",
       "acceptance": [

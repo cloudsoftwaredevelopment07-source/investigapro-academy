@@ -11,6 +11,8 @@ interface ModuleLessonsProps {
   onBack: () => void
   onOpenLesson: (lessonId: string) => void
   onOpenQuiz: () => void
+  onOpenLab?: () => void
+  labButtonLabel?: string
 }
 
 function statusLabel(status: ReturnType<typeof statusForLesson>): string {
@@ -27,6 +29,8 @@ export function ModuleLessons({
   onBack,
   onOpenLesson,
   onOpenQuiz,
+  onOpenLab,
+  labButtonLabel,
 }: ModuleLessonsProps) {
   const summary = summarizeModuleProgress(module.id, records)
 
@@ -56,13 +60,24 @@ export function ModuleLessons({
           Evaluación: {masteryLabel}
           {bestQuizPercent === null ? '' : ` · mejor quiz ${bestQuizPercent} %`}
         </p>
-        <button
-          type="button"
-          onClick={onOpenQuiz}
-          className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
-        >
-          Rendir quiz del módulo
-        </button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={onOpenQuiz}
+            className="rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+          >
+            Rendir quiz del módulo
+          </button>
+          {onOpenLab && labButtonLabel ? (
+            <button
+              type="button"
+              onClick={onOpenLab}
+              className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-400"
+            >
+              {labButtonLabel}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <ul className="space-y-3">

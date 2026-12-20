@@ -7,6 +7,7 @@ import { getQuizByModuleId } from '../data/quizzes'
 import { useAcademyStore } from '../store/academyStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
+import { useLabStore } from '../store/labStore'
 
 describe('quiz de módulo en la interfaz', () => {
   beforeEach(async () => {
@@ -24,6 +25,10 @@ describe('quiz de módulo en la interfaz', () => {
     })
     useQuizStore.setState({
       attempts: [],
+      loaded: false,
+    })
+    useLabStore.setState({
+      results: [],
       loaded: false,
     })
   })
