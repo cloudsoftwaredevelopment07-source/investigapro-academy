@@ -21,3 +21,9 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 12. **Progreso Dexie v2.** Se añade la tabla `lessonProgress` sin romper la tabla `meta` de M0. Completar una lección persiste en IndexedDB.
 13. **Alcance del aula en M1.** El dashboard permite abrir módulos y leer lecciones. El aula completa y el selector de ruta quedan para M7. Los quizzes quedan para M2.
 14. **Continuar estudio.** El botón Continuar apunta a la primera lección no completada, no a la última abierta.
+
+## 2026-12-20 — M2
+
+15. **Umbral de módulo.** El dominio de un módulo se declara con un quiz de 5 preguntas y umbral 80 %. Completar lecciones sigue registrándose, pero el veredicto de evaluación usa el mejor intento.
+16. **Índice multidimensional.** Cada pregunta pertenece a una de las cinco dimensiones. El índice usa el mejor intento por módulo y pondera cada dimensión al 20 %.
+17. **Dexie v3.** Se añade `quizAttempts` sin alterar `meta` ni `lessonProgress`.

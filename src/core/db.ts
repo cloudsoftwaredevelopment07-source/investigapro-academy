@@ -16,9 +16,28 @@ export interface LessonProgressRecord {
   completedAt: string | null
 }
 
+export interface QuizAttemptDetail {
+  questionId: string
+  selectedOptionId: string | null
+  correct: boolean
+  explanation: string
+}
+
+export interface QuizAttemptRecord {
+  id: string
+  moduleId: string
+  percent: number
+  correct: number
+  total: number
+  passed: boolean
+  submittedAt: string
+  details: QuizAttemptDetail[]
+}
+
 export class InvestigaProDB extends Dexie {
   meta!: Table<AcademyMetaRecord, string>
   lessonProgress!: Table<LessonProgressRecord, string>
+  quizAttempts!: Table<QuizAttemptRecord, string>
 
   constructor() {
     super('investigaProAcademy')
@@ -28,6 +47,11 @@ export class InvestigaProDB extends Dexie {
     this.version(2).stores({
       meta: 'id, updatedAt',
       lessonProgress: 'lessonId, moduleId, status, updatedAt',
+    })
+    this.version(3).stores({
+      meta: 'id, updatedAt',
+      lessonProgress: 'lessonId, moduleId, status, updatedAt',
+      quizAttempts: 'id, moduleId, submittedAt, passed',
     })
   }
 }

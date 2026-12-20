@@ -115,3 +115,51 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M2** — Motor de quizzes, evaluación multidimensional y persistencia local. Dependencia M1: verified.
+
+## 2026-12-20 — Cierre de M2
+
+Hito: **M2 — Motor de quizzes, evaluación multidimensional y persistencia local**  
+Estado final: **verified**  
+Rama: `cursor/m2-quizzes-scoring-0dab`
+
+### Implementado
+
+- Banco de 40 preguntas reales (5 por módulo) en `src/data/quizzes.ts`.
+- Motor de corrección en `src/core/quiz.ts` y persistencia de intentos en Dexie v3 (`quizAttempts`).
+- Índice de Competencia Multidimensional 0–100 con cinco dimensiones al 20 %.
+- Veredicto de dominio por módulo con umbral 80 %. Se conserva el mejor intento.
+- UI de quiz, resultado con explicaciones y actualización del tablero.
+- Pruebas nuevas: `quiz-scoring.test.ts`, `quiz-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  7 passed (7)
+Tests  16 passed (16)
+```
+
+`npm run build`:
+
+```
+✓ 1961 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: quiz usable, corrección 100 % y 40 %, persistencia del índice, consola sin errores.
+- Encabezados de pregunta corregidos para quedar dentro de las tarjetas.
+
+### Siguiente hito
+
+**M3** — Laboratorios: Calculadora Bayesiana, grading Admiralty, entrenador de microexpresiones. Dependencia M2: verified.
