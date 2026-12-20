@@ -5,6 +5,9 @@ import App from '../App'
 import { db } from '../core/db'
 import { useAcademyStore } from '../store/academyStore'
 import { useAnalysisStore } from '../store/analysisStore'
+import { useCaseStore } from '../store/caseStore'
+import { createEmptyRun } from '../core/cases'
+import { PROGRESSIVE_CASES } from '../data/cases'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useProgressStore } from '../store/progressStore'
@@ -19,6 +22,10 @@ async function resetStores() {
   useLabStore.setState({ results: [], loaded: false })
   useOrganizationStore.setState({ board: null, timeline: null, matrix: null, loaded: false })
   useAnalysisStore.setState({ ach: null, assumptions: null, peace: null, loaded: false })
+  useCaseStore.setState({
+    runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
+    loaded: false,
+  })
 }
 
 describe('ACH, asunciones y PEACE en la interfaz', () => {

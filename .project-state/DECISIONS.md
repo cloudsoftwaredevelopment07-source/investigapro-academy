@@ -50,3 +50,10 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 29. **Dexie v6.** Se añaden `analysisAch`, `analysisAssumptions` y `analysisInterviews` sin alterar las tablas anteriores.
 30. **PEACE scripted.** El simulador recorre Planning, Engage, Account (contexto, pregunta abierta y challenge justo), Closure y Evaluate. Las sugestivas y la acusación prematura se penalizan.
 31. **Acceso.** El dashboard abre el hub de análisis. M6 enlaza ACH y asunciones. Admiralty de M3 sigue en el hub de laboratorios M3.
+
+## 2026-12-20 — M6
+
+32. **Dos casos en cadena.** El caso simple “Cartel de agua no potable” desbloquea el multi-fuente “Tres cuentas y un desmentido”. Cada uno integra tablero, Bayes, ACH, entrevista PEACE y debrief.
+33. **Dexie v7.** Se añade `caseRuns` sin alterar las tablas anteriores. Un recorrido por caso, sobrescrito en el mismo id.
+34. **Debrief diagnóstico.** Se genera a partir de las elecciones reales: fortalezas, sesgos (confirmación, anclaje, disponibilidad, sugestivas) y siguiente recolección. Un método ilícito marca fallo ético aunque el resto coincida con la clave.
+35. **Acceso.** El dashboard abre el hub de casos. M8 enlaza “casos integrados”. El laboratorio de M6 sigue siendo ACH y asunciones.

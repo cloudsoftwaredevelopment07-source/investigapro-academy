@@ -39,6 +39,10 @@ import { AchLab } from '../labs/AchLab'
 import { AssumptionsLab } from '../labs/AssumptionsLab'
 import { PeaceLab } from '../labs/PeaceLab'
 import { useAnalysisStore } from '../../store/analysisStore'
+import { useCaseStore } from '../../store/caseStore'
+import { CasesHub } from '../cases/CasesHub'
+import { CaseRunner } from '../cases/CaseRunner'
+import { getCaseById } from '../../data/cases'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -58,6 +62,8 @@ type View =
   | { name: 'org-tool'; tool: OrganizationTool }
   | { name: 'analysis' }
   | { name: 'analysis-tool'; tool: AnalysisTool }
+  | { name: 'cases' }
+  | { name: 'case-run'; caseId: string }
 
 const MODULE_LABS: Record<string, { labId: LabId; label: string }> = {
   m2: { labId: 'bayes', label: 'Abrir calculadora Bayesiana' },
@@ -94,13 +100,31 @@ export function AppShell() {
   const persistAch = useAnalysisStore((state) => state.persistAch)
   const persistAssumptions = useAnalysisStore((state) => state.persistAssumptions)
   const persistPeace = useAnalysisStore((state) => state.persistPeace)
+  const caseRuns = useCaseStore((state) => state.runs)
+  const loadCases = useCaseStore((state) => state.loadAll)
+  const persistCaseRun = useCaseStore((state) => state.persistRun)
   const [view, setView] = useState<View>({ name: 'dashboard' })
 
   useEffect(() => {
     void initializeLocalAcademy().then(() =>
-      Promise.all([loadProgress(), loadAttempts(), loadLabResults(), loadOrganization(), loadAnalysis()]),
+      Promise.all([
+        loadProgress(),
+        loadAttempts(),
+        loadLabResults(),
+        loadOrganization(),
+        loadAnalysis(),
+        loadCases(),
+      ]),
     )
-  }, [initializeLocalAcademy, loadAttempts, loadAnalysis, loadLabResults, loadOrganization, loadProgress])
+  }, [
+    initializeLocalAcademy,
+    loadAttempts,
+    loadAnalysis,
+    loadCases,
+    loadLabResults,
+    loadOrganization,
+    loadProgress,
+  ])
 
   const overall = useMemo(() => summarizeOverallProgress(records), [records])
   const nextLesson = useMemo(() => {
@@ -267,6 +291,27 @@ export function AppShell() {
               </button>
             </section>
 
+            <section
+              aria-labelledby="casos-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="casos-heading" className="text-xl font-semibold text-white">
+                Casos progresivos y debrief
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Integra tablero, ACH, Bayes y entrevista en un caso simple y en uno multi-fuente. El
+                debrief nombra fortalezas, sesgos y la próxima recolección. El trabajo se guarda en este
+                dispositivo.
+              </p>
+              <button
+                type="button"
+                onClick={() => setView({ name: 'cases' })}
+                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Abrir casos progresivos
+              </button>
+            </section>
+
             <section aria-labelledby="programa-heading" className="space-y-4">
               <div className="flex items-center gap-2">
                 <BookOpenCheck className="h-5 w-5 text-amber-400" aria-hidden="true" />
@@ -393,16 +438,20 @@ export function AppShell() {
                 ? () => setView({ name: 'organization' })
                 : activeModule.id === 'm6'
                   ? () => setView({ name: 'analysis' })
-                  : moduleLab
-                    ? () => setView({ name: 'lab', labId: moduleLab.labId })
-                    : undefined
+                  : activeModule.id === 'm8'
+                    ? () => setView({ name: 'cases' })
+                    : moduleLab
+                      ? () => setView({ name: 'lab', labId: moduleLab.labId })
+                      : undefined
             }
             labButtonLabel={
               activeModule.id === 'm4'
                 ? 'Abrir tablero, timeline y matriz'
                 : activeModule.id === 'm6'
                   ? 'Abrir ACH y asunciones clave'
-                  : moduleLab?.label
+                  : activeModule.id === 'm8'
+                    ? 'Abrir casos integrados'
+                    : moduleLab?.label
             }
           />
         ) : null}
@@ -516,6 +565,30 @@ export function AppShell() {
             onBack={() => setView({ name: 'analysis' })}
             onChange={persistPeace}
           />
+        ) : null}
+
+        {view.name === 'cases' ? (
+          <CasesHub
+            runs={caseRuns}
+            onBack={() => setView({ name: 'dashboard' })}
+            onOpenCase={(caseId) => setView({ name: 'case-run', caseId })}
+          />
+        ) : null}
+
+        {view.name === 'case-run' ? (
+          (() => {
+            const definition = getCaseById(view.caseId)
+            const run = caseRuns.find((item) => item.caseId === view.caseId)
+            if (!definition || !run) return null
+            return (
+              <CaseRunner
+                definition={definition}
+                run={run}
+                onBack={() => setView({ name: 'cases' })}
+                onChange={persistCaseRun}
+              />
+            )
+          })()
         ) : null}
       </main>
     </div>
