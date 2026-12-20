@@ -11,6 +11,9 @@ import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
+import { useCaseStore } from '../store/caseStore'
+import { createEmptyRun } from '../core/cases'
+import { PROGRESSIVE_CASES } from '../data/cases'
 
 describe('laboratorios interactivos en la interfaz', () => {
   beforeEach(async () => {
@@ -44,6 +47,10 @@ describe('laboratorios interactivos en la interfaz', () => {
       ach: null,
       assumptions: null,
       peace: null,
+      loaded: false,
+    })
+    useCaseStore.setState({
+      runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
       loaded: false,
     })
   })

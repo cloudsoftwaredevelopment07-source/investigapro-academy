@@ -89,7 +89,7 @@
     {
       "id": "M6",
       "title": "Casos progresivos integrados y debrief diagnóstico",
-      "status": "not_started",
+      "status": "verified",
       "dependencies": ["M5"],
       "summary": "Casos progresivos integrados + debrief diagnóstico.",
       "acceptance": [

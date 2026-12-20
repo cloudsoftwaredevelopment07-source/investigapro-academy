@@ -7,6 +7,9 @@ import { useAcademyStore } from '../store/academyStore'
 import { useLabStore } from '../store/labStore'
 import { useOrganizationStore } from '../store/organizationStore'
 import { useAnalysisStore } from '../store/analysisStore'
+import { useCaseStore } from '../store/caseStore'
+import { createEmptyRun } from '../core/cases'
+import { PROGRESSIVE_CASES } from '../data/cases'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
 
@@ -20,6 +23,10 @@ describe('herramientas de organización en la interfaz', () => {
     useLabStore.setState({ results: [], loaded: false })
     useOrganizationStore.setState({ board: null, timeline: null, matrix: null, loaded: false })
     useAnalysisStore.setState({ ach: null, assumptions: null, peace: null, loaded: false })
+    useCaseStore.setState({
+      runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
+      loaded: false,
+    })
   })
 
   it('clasifica una evidencia en el tablero y persiste la zona', async () => {

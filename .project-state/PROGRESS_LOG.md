@@ -307,3 +307,50 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M6** — Casos progresivos integrados + debrief diagnóstico. Dependencia M5: verified.
+
+## 2026-12-20 — Cierre de M6
+
+Hito: **M6 — Casos progresivos integrados y debrief diagnóstico**  
+Estado final: **verified**  
+Rama: `cursor/m6-progressive-cases-0dab`
+
+### Implementado
+
+- Motor de casos en `src/core/cases.ts`: estaciones briefing → tablero → Bayes → ACH → entrevista → debrief, desbloqueo en cadena y puntuación por estación.
+- Debrief diagnóstico en `src/core/debrief.ts` con fortalezas, sesgos (confirmación, anclaje, disponibilidad, sugestivas) y siguientes pasos. El fallo ético invalida el caso.
+- Casos reales: “Cartel de agua no potable” (simple) y “Tres cuentas y un desmentido” (multi-fuente, republicaciones no independientes).
+- Persistencia Dexie v7 (`caseRuns`). Acceso desde el dashboard y desde el módulo M8.
+- Pruebas nuevas: `cases-engine.test.ts`, `debrief.test.ts`, `case-store.test.ts`, `cases-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  26 passed (26)
+Tests  69 passed (69)
+```
+
+`npm run build`:
+
+```
+✓ 1998 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: hub, briefing, tablero, Bayes, ACH, entrevista y debrief usables, consola sin errores, ancho de página igual al viewport.
+- Las tarjetas clasificadas permanecen visibles en su zona con “Devolver a bandeja”. El caso multi-fuente se desbloquea al cerrar el simple.
+
+### Siguiente hito
+
+**M7** — Aula virtual completa + selector de ruta (Fundamentos / Avanzado / Integral). Dependencia M6: verified.
