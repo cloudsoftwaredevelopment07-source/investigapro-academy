@@ -1,0 +1,37 @@
+import Dexie, { type Table } from 'dexie'
+
+export interface AcademyMetaRecord {
+  id: string
+  value: string
+  updatedAt: string
+}
+
+export class InvestigaProDB extends Dexie {
+  meta!: Table<AcademyMetaRecord, string>
+
+  constructor() {
+    super('investigaProAcademy')
+    this.version(1).stores({
+      meta: 'id, updatedAt',
+    })
+  }
+}
+
+export const db = new InvestigaProDB()
+
+export async function openLocalStore(): Promise<void> {
+  await db.open()
+}
+
+export async function writeMeta(id: string, value: string): Promise<void> {
+  await db.meta.put({
+    id,
+    value,
+    updatedAt: new Date().toISOString(),
+  })
+}
+
+export async function readMeta(id: string): Promise<string | undefined> {
+  const record = await db.meta.get(id)
+  return record?.value
+}

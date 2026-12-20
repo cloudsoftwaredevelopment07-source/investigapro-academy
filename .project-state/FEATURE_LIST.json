@@ -1,0 +1,142 @@
+{
+  "project": "InvestigaPro Academy",
+  "version": "0.1.0",
+  "updatedAt": "2026-12-20",
+  "protocol": "one-milestone-per-turn",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Bootstrap, Harness Persistente y Config Vercel",
+      "status": "verified",
+      "dependencies": [],
+      "summary": "Proyecto Vite + React 18 + TS strict + Tailwind + Zustand + Dexie + Vitest; vercel.json; AGENTS.md / .cursorrules; .project-state/*; scripts/verify-checkpoint.mjs; primer test smoke y build exitoso.",
+      "acceptance": [
+        "Harness persistente completo en raíz y .project-state/",
+        "Stack fijado instalado y TypeScript en strict: true",
+        "Shell de aplicación renderiza InvestigaPro Academy",
+        "Smoke test Vitest en verde",
+        "vercel.json con rewrite SPA",
+        "npx tsc --noEmit, npm test y npm run build limpios"
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "Currículo completo, store Dexie y dashboard responsive",
+      "status": "not_started",
+      "dependencies": ["M0"],
+      "summary": "Datos del currículo completo (curriculum.ts con todo el contenido detallado) + store de progreso Dexie + dashboard responsive.",
+      "acceptance": [
+        "src/data/curriculum.ts con los 8 módulos, lecciones reales, objetivos, ejemplos y criterio de dominio",
+        "Lección dedicada de NLP con consenso científico y pivote a PEACE / Cognitive Interview",
+        "Persistencia de progreso en IndexedDB vía Dexie",
+        "Dashboard responsive desde 360 px",
+        "Pruebas Vitest del currículo y del store"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Motor de quizzes, evaluación multidimensional y persistencia local",
+      "status": "not_started",
+      "dependencies": ["M1"],
+      "summary": "Motor de quizzes, evaluación multidimensional y persistencia local.",
+      "acceptance": [
+        "Motor de quizzes con corrección y persistencia local",
+        "Índice de Competencia Multidimensional 0–100 con cinco dimensiones al 20 %",
+        "Veredicto de dominio por módulo",
+        "Pruebas Vitest del scoring y de la persistencia"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Laboratorios: Bayes, Admiralty y microexpresiones",
+      "status": "not_started",
+      "dependencies": ["M2"],
+      "summary": "Laboratorios interactivos: Calculadora Bayesiana, grading Admiralty, entrenador de microexpresiones.",
+      "acceptance": [
+        "Calculadora Bayesiana interactiva con casos guiados",
+        "Ejercicios de grading Admiralty/NATO A–F y 1–6 con evaluación independiente",
+        "Entrenador de microexpresiones procedural o local, con clusters y limitaciones explícitas",
+        "Pruebas Vitest de Bayes, Admiralty y lógica del entrenador"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Tablero de evidencias, timeline y matrices de asociación",
+      "status": "not_started",
+      "dependencies": ["M3"],
+      "summary": "Tablero de evidencias drag-and-drop + timeline interactivo + matrices de asociación.",
+      "acceptance": [
+        "Constructor drag-and-drop de tablero de evidencias",
+        "Timeline interactivo de eventos",
+        "Matrices de asociación y link analysis",
+        "Persistencia local de tableros y timelines",
+        "Pruebas Vitest de las estructuras de organización"
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "ACH, Key Assumptions Check y entrevista PEACE",
+      "status": "not_started",
+      "dependencies": ["M4"],
+      "summary": "Matriz ACH interactiva completa + Key Assumptions Check + simulador de entrevista PEACE.",
+      "acceptance": [
+        "Matriz ACH con hipótesis, evidencia, diagnosticidad y foco en inconsistencias",
+        "Checklist de Key Assumptions Check",
+        "Simulador de entrevista PEACE + Cognitive Interview",
+        "Pruebas Vitest del scoring ACH y del flujo de entrevista"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Casos progresivos integrados y debrief diagnóstico",
+      "status": "not_started",
+      "dependencies": ["M5"],
+      "summary": "Casos progresivos integrados + debrief diagnóstico.",
+      "acceptance": [
+        "Casos de simple a multi-fuente con tablero, ACH, Bayes y entrevista",
+        "Debrief diagnóstico con fortalezas, sesgos y siguientes pasos",
+        "Persistencia local de casos",
+        "Pruebas Vitest del flujo de caso y del debrief"
+      ]
+    },
+    {
+      "id": "M7",
+      "title": "Aula virtual completa y selector de ruta",
+      "status": "not_started",
+      "dependencies": ["M6"],
+      "summary": "Aula virtual completa (todas las lecciones + labs) + selector de ruta (Fundamentos / Avanzado / Integral).",
+      "acceptance": [
+        "Todas las lecciones y laboratorios navegables en el aula",
+        "Selector de ruta Fundamentos / Avanzado / Integral",
+        "Progreso coherente entre rutas y módulos",
+        "Pruebas Vitest de navegación y desbloqueo"
+      ]
+    },
+    {
+      "id": "M8",
+      "title": "Certificación, examen final y constancia imprimible",
+      "status": "not_started",
+      "dependencies": ["M7"],
+      "summary": "Centro de certificación, examen final integrador y generador de reporte/constancia imprimible.",
+      "acceptance": [
+        "Examen teórico + práctico integrado con criterios de aprobación",
+        "Centro de certificación con veredicto de dominio",
+        "Generador de reporte/constancia imprimible 100 % local",
+        "Pruebas Vitest del examen y de la generación de constancia"
+      ]
+    },
+    {
+      "id": "M9",
+      "title": "Auditoría de rendimiento, UX responsive y verificación de producción",
+      "status": "not_started",
+      "dependencies": ["M8"],
+      "summary": "Auditoría de rendimiento y UX responsive, pulido visual, pruebas E2E visuales y verificación final de producción.",
+      "acceptance": [
+        "Responsive verificado en 360 px, tablet y 1280x720",
+        "Sin solapamientos de HUD o paneles",
+        "Build de producción limpio y listo para Vercel",
+        "Suite completa en verde y checkpoint verified"
+      ]
+    }
+  ]
+}

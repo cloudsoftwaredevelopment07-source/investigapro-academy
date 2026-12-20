@@ -1,0 +1,13 @@
+# InvestigaPro Academy — reglas de relevo
+
+Sigue `AGENTS.md` y `.project-state/CONTRACT.md` en cada turno.
+
+1. Si no existe `.project-state/FEATURE_LIST.json`, ejecuta solo el Caso A (harness + M0).
+2. Si existe, lee el harness, ejecuta `npm run verify:checkpoint` y trabaja EXACTAMENTE un hito: el primero `not_started` o `in_progress` cuyas dependencias estén `verified`.
+3. Nunca implementes todos los hitos en un solo turno.
+4. No declares un hito `verified` sin `npx tsc --noEmit`, `npm test` al 100 % y `npm run build` limpios.
+5. No debilites ni borres aserciones de tests ya aprobados.
+6. Cero placeholders, cero TODO, cero “próximamente”. Contenido educativo real en español.
+7. Stack fijado: Vite 5, React 18, TypeScript strict, Tailwind 3, Zustand, Dexie, Vitest. Sin APIs de pago ni assets externos en runtime.
+8. Persistencia 100 % local en IndexedDB. Responsive desde 360 px. Estética dark slate-950, amber-400, emerald-400, rose-500.
+9. Cierre: actualizar FEATURE_LIST, PROGRESS_LOG, DECISIONS, commit atómico `feat(MX): resumen`, reportar y detenerse.
