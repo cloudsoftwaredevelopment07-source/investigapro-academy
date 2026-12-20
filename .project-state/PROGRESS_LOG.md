@@ -211,3 +211,51 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M4** — Tablero de evidencias drag-and-drop + timeline + matrices de asociación. Dependencia M3: verified.
+
+## 2026-12-20 — Cierre de M4
+
+Hito: **M4 — Tablero de evidencias, timeline y matrices de asociación**  
+Estado final: **verified**  
+Rama: `cursor/m4-organization-tools-0dab`
+
+### Implementado
+
+- Motor de organización en `src/core/organization.ts`: tablero con zonas, vínculos etiquetados, timeline ordenado, huecos temporales y matriz simétrica.
+- Caso “Aviso vecinal y corte de suministro” en `src/data/organization.ts`.
+- UI de tablero drag-and-drop con selector, timeline interactivo y matriz de asociación con link analysis.
+- Persistencia local en Dexie v5 de tablero, timeline y matriz.
+- Acceso desde el dashboard y desde el módulo M4.
+- Pruebas nuevas: `organization-board.test.ts`, `organization-timeline.test.ts`, `organization-matrix.test.ts`, `organization-store.test.ts`, `organization-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  17 passed (17)
+Tests  45 passed (45)
+```
+
+`npm run build`:
+
+```
+✓ 1980 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: hub, tablero, timeline y matriz usables, consola sin errores.
+- La matriz ya no desborda la página en 360 px. Una clasificación incorrecta muestra el error en la tarjeta. Tablero, hueco y celda persisten tras recargar.
+
+### Siguiente hito
+
+**M5** — Matriz ACH + Key Assumptions Check + simulador de entrevista PEACE. Dependencia M4: verified.

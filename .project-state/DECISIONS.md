@@ -35,3 +35,11 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 20. **Estimación antes del resultado.** La calculadora oculta P(E), la razón de verosimilitud y el posterior hasta que el estudiante comprueba su estimación.
 21. **Rostros procedurales.** El entrenador dibuja las siete emociones en SVG local. No se descargan imágenes externas. El laboratorio declara que reconocer una emoción no autoriza a inferir engaño.
 22. **Acceso a labs.** El tablero abre un hub de laboratorios. M2, M3 y M5 también enlazan el laboratorio correspondiente. El mapa del ciclo de M1 y el resto de labs curriculares quedan para sus hitos.
+
+## 2026-12-20 — M4
+
+23. **Caso de organización.** El laboratorio usa el caso realista “Aviso vecinal y corte de suministro”, con entidades, evidencias, eventos, hipótesis, tres relojes y una coincidencia de eslogan.
+24. **Dexie v5.** Se añaden `organizationBoards`, `organizationTimelines` y `organizationMatrices` sin alterar las tablas anteriores.
+25. **Clasificación exigente.** El selector del tablero ofrece los cuatro tipos. Colocar un nodo en un tipo ajeno muestra un error en la propia tarjeta y no cuenta como colocado.
+26. **Arrastre y selector.** El tablero admite drag-and-drop y un selector por tarjeta, para que el ejercicio funcione en escritorio y desde 360 px.
+27. **Huecos y celdas vacías.** El timeline convierte huecos ≥ 90 min en preguntas de recolección. La matriz trata el vacío como dato y advierte que la centralidad no prueba autoría.

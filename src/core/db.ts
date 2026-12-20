@@ -44,11 +44,32 @@ export interface LabResultRecord {
   summary: string
 }
 
+export interface OrganizationBoardRecord {
+  id: string
+  updatedAt: string
+  payload: string
+}
+
+export interface OrganizationTimelineRecord {
+  id: string
+  updatedAt: string
+  payload: string
+}
+
+export interface OrganizationMatrixRecord {
+  id: string
+  updatedAt: string
+  payload: string
+}
+
 export class InvestigaProDB extends Dexie {
   meta!: Table<AcademyMetaRecord, string>
   lessonProgress!: Table<LessonProgressRecord, string>
   quizAttempts!: Table<QuizAttemptRecord, string>
   labResults!: Table<LabResultRecord, string>
+  organizationBoards!: Table<OrganizationBoardRecord, string>
+  organizationTimelines!: Table<OrganizationTimelineRecord, string>
+  organizationMatrices!: Table<OrganizationMatrixRecord, string>
 
   constructor() {
     super('investigaProAcademy')
@@ -69,6 +90,15 @@ export class InvestigaProDB extends Dexie {
       lessonProgress: 'lessonId, moduleId, status, updatedAt',
       quizAttempts: 'id, moduleId, submittedAt, passed',
       labResults: 'id, labId, completedAt',
+    })
+    this.version(5).stores({
+      meta: 'id, updatedAt',
+      lessonProgress: 'lessonId, moduleId, status, updatedAt',
+      quizAttempts: 'id, moduleId, submittedAt, passed',
+      labResults: 'id, labId, completedAt',
+      organizationBoards: 'id, updatedAt',
+      organizationTimelines: 'id, updatedAt',
+      organizationMatrices: 'id, updatedAt',
     })
   }
 }
