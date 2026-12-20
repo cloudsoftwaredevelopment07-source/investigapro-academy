@@ -6,13 +6,28 @@ export interface AcademyMetaRecord {
   updatedAt: string
 }
 
+export type LessonProgressStatus = 'unread' | 'in_progress' | 'completed'
+
+export interface LessonProgressRecord {
+  lessonId: string
+  moduleId: string
+  status: LessonProgressStatus
+  updatedAt: string
+  completedAt: string | null
+}
+
 export class InvestigaProDB extends Dexie {
   meta!: Table<AcademyMetaRecord, string>
+  lessonProgress!: Table<LessonProgressRecord, string>
 
   constructor() {
     super('investigaProAcademy')
     this.version(1).stores({
       meta: 'id, updatedAt',
+    })
+    this.version(2).stores({
+      meta: 'id, updatedAt',
+      lessonProgress: 'lessonId, moduleId, status, updatedAt',
     })
   }
 }

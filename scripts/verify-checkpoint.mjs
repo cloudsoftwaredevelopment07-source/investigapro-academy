@@ -27,6 +27,7 @@ const requiredFiles = [
   'src/index.css',
   'src/vite-env.d.ts',
   'public/favicon.svg',
+  'src/data/curriculum.ts',
 ]
 
 const requiredDirs = [

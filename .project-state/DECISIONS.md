@@ -13,3 +13,11 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 7. **Shell M0.** La portada presenta la misión, el mapa curricular de los ocho módulos y las restricciones éticas/técnicas de la academia, sin declarar módulos como disponibles antes de implementarlos.
 8. **Favicon local.** Se sirve `public/favicon.svg` para evitar 404 de runtime y cumplir la prohibición de assets externos.
 9. **Mapa de programa vs currículo.** `src/data/program.ts` describe el mapa de los ocho módulos en M0. El contenido lectivo completo vive en `src/data/curriculum.ts` a partir de M1.
+
+## 2026-12-20 — M1
+
+10. **Currículo modular.** El contenido vive en `src/data/curriculum/m1.ts` … `m8.ts` y se exporta desde `src/data/curriculum.ts`, que sigue siendo el punto de entrada contractual.
+11. **Lección PNL.** La lección dedicada es `5.5` dentro de M5, porque el contrato la vincula al tratamiento de comunicación, engaño y métodos validados.
+12. **Progreso Dexie v2.** Se añade la tabla `lessonProgress` sin romper la tabla `meta` de M0. Completar una lección persiste en IndexedDB.
+13. **Alcance del aula en M1.** El dashboard permite abrir módulos y leer lecciones. El aula completa y el selector de ruta quedan para M7. Los quizzes quedan para M2.
+14. **Continuar estudio.** El botón Continuar apunta a la primera lección no completada, no a la última abierta.
