@@ -6,6 +6,7 @@ import { db } from '../core/db'
 import { useAcademyStore } from '../store/academyStore'
 import { useProgressStore } from '../store/progressStore'
 import { useQuizStore } from '../store/quizStore'
+import { useLabStore } from '../store/labStore'
 
 describe('dashboard y lectura de lecciones', () => {
   beforeEach(async () => {
@@ -23,6 +24,10 @@ describe('dashboard y lectura de lecciones', () => {
     })
     useQuizStore.setState({
       attempts: [],
+      loaded: false,
+    })
+    useLabStore.setState({
+      results: [],
       loaded: false,
     })
   })
@@ -43,7 +48,10 @@ describe('dashboard y lectura de lecciones', () => {
 
     await user.click(screen.getByRole('button', { name: /Qué es investigación, información e inteligencia/ }))
     expect(
-      await screen.findByRole('heading', { name: 'Qué es investigación, información e inteligencia' }),
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'Qué es investigación, información e inteligencia',
+      }),
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Objetivos de aprendizaje' })).toBeInTheDocument()
     expect(screen.getByText(/Un dato es una observación aislada/)).toBeInTheDocument()

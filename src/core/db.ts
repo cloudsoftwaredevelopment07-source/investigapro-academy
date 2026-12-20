@@ -34,10 +34,21 @@ export interface QuizAttemptRecord {
   details: QuizAttemptDetail[]
 }
 
+export type LabId = 'bayes' | 'admiralty' | 'microexpressions'
+
+export interface LabResultRecord {
+  id: string
+  labId: LabId
+  scorePercent: number
+  completedAt: string
+  summary: string
+}
+
 export class InvestigaProDB extends Dexie {
   meta!: Table<AcademyMetaRecord, string>
   lessonProgress!: Table<LessonProgressRecord, string>
   quizAttempts!: Table<QuizAttemptRecord, string>
+  labResults!: Table<LabResultRecord, string>
 
   constructor() {
     super('investigaProAcademy')
@@ -52,6 +63,12 @@ export class InvestigaProDB extends Dexie {
       meta: 'id, updatedAt',
       lessonProgress: 'lessonId, moduleId, status, updatedAt',
       quizAttempts: 'id, moduleId, submittedAt, passed',
+    })
+    this.version(4).stores({
+      meta: 'id, updatedAt',
+      lessonProgress: 'lessonId, moduleId, status, updatedAt',
+      quizAttempts: 'id, moduleId, submittedAt, passed',
+      labResults: 'id, labId, completedAt',
     })
   }
 }

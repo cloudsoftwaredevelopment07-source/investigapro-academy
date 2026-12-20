@@ -163,3 +163,51 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M3** — Laboratorios: Calculadora Bayesiana, grading Admiralty, entrenador de microexpresiones. Dependencia M2: verified.
+
+## 2026-12-20 — Cierre de M3
+
+Hito: **M3 — Laboratorios: Bayes, Admiralty y microexpresiones**  
+Estado final: **verified**  
+Rama: `cursor/m3-interactive-labs-0dab`
+
+### Implementado
+
+- Motor Bayesiano en `src/core/bayes.ts`: prior, verosimilitudes, P(E), razón de verosimilitud, posterior y actualización secuencial.
+- Tres casos guiados y un ejercicio de dos evidencias independientes en `src/data/labs.ts`. El posterior permanece oculto hasta comprobar la estimación.
+- Grading Admiralty/NATO en `src/core/admiralty.ts` con escalas A–F y 1–6 independientes, más cuatro ejercicios reales.
+- Entrenador procedural de las siete emociones universales, ejercicios de clusters con baseline y limitaciones explícitas de la detección de engaño.
+- Persistencia local de resultados en Dexie v4 (`labResults`) y hub de laboratorios accesible desde el tablero y desde M2, M3 y M5.
+- Pruebas nuevas: `labs-bayes.test.ts`, `labs-admiralty.test.ts`, `labs-microexpressions.test.ts`, `lab-store.test.ts`, `labs-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  12 passed (12)
+Tests  32 passed (32)
+```
+
+`npm run build`:
+
+```
+✓ 1972 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: hub, calculadora Bayesiana, Admiralty y entrenador usables, sin overflow ni errores de consola.
+- El posterior bayesiano no se muestra hasta comprobar la estimación. Admiralty separa las dos escalas. El entrenador bloquea los clusters hasta completar los siete rostros.
+
+### Siguiente hito
+
+**M4** — Tablero de evidencias drag-and-drop + timeline + matrices de asociación. Dependencia M3: verified.

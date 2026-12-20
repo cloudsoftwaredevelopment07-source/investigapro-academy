@@ -20,9 +20,15 @@ import { bestAttemptsByModule, computeCompetencyIndex, moduleMasteryVerdict } fr
 import { useAcademyStore } from '../../store/academyStore'
 import { useProgressStore } from '../../store/progressStore'
 import { useQuizStore } from '../../store/quizStore'
+import { useLabStore } from '../../store/labStore'
+import type { LabId } from '../../core/db'
 import { LessonReader } from '../classroom/LessonReader'
 import { ModuleLessons } from '../classroom/ModuleLessons'
 import { ModuleQuiz } from '../classroom/ModuleQuiz'
+import { LabsHub } from '../labs/LabsHub'
+import { BayesLab } from '../labs/BayesLab'
+import { AdmiraltyLab } from '../labs/AdmiraltyLab'
+import { MicroexpressionLab } from '../labs/MicroexpressionLab'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -36,6 +42,14 @@ type View =
   | { name: 'module'; moduleId: string }
   | { name: 'lesson'; moduleId: string; lessonId: string }
   | { name: 'quiz'; moduleId: string }
+  | { name: 'labs' }
+  | { name: 'lab'; labId: LabId }
+
+const MODULE_LABS: Record<string, { labId: LabId; label: string }> = {
+  m2: { labId: 'bayes', label: 'Abrir calculadora Bayesiana' },
+  m3: { labId: 'admiralty', label: 'Abrir grading Admiralty' },
+  m5: { labId: 'microexpressions', label: 'Abrir entrenador de microexpresiones' },
+}
 
 export function AppShell() {
   const persistence = useAcademyStore((state) => state.persistence)
@@ -49,11 +63,14 @@ export function AppShell() {
   const attempts = useQuizStore((state) => state.attempts)
   const loadAttempts = useQuizStore((state) => state.loadAttempts)
   const submitQuiz = useQuizStore((state) => state.submitQuiz)
+  const labResults = useLabStore((state) => state.results)
+  const loadLabResults = useLabStore((state) => state.loadResults)
+  const recordLabResult = useLabStore((state) => state.recordResult)
   const [view, setView] = useState<View>({ name: 'dashboard' })
 
   useEffect(() => {
-    void initializeLocalAcademy().then(() => Promise.all([loadProgress(), loadAttempts()]))
-  }, [initializeLocalAcademy, loadAttempts, loadProgress])
+    void initializeLocalAcademy().then(() => Promise.all([loadProgress(), loadAttempts(), loadLabResults()]))
+  }, [initializeLocalAcademy, loadAttempts, loadLabResults, loadProgress])
 
   const overall = useMemo(() => summarizeOverallProgress(records), [records])
   const nextLesson = useMemo(() => {
@@ -64,13 +81,17 @@ export function AppShell() {
   }, [lastLessonId, records])
 
   async function openLesson(moduleId: string, lessonId: string) {
-    await startLesson(lessonId)
     setView({ name: 'lesson', moduleId, lessonId })
+    await startLesson(lessonId)
   }
 
-  const activeModule = view.name !== 'dashboard' ? getModuleById(view.moduleId) : undefined
+  const activeModule =
+    view.name === 'module' || view.name === 'lesson' || view.name === 'quiz'
+      ? getModuleById(view.moduleId)
+      : undefined
   const activeLesson = view.name === 'lesson' ? getLessonById(view.lessonId) : undefined
   const activeQuiz = view.name === 'quiz' ? getQuizByModuleId(view.moduleId) : undefined
+  const moduleLab = activeModule ? MODULE_LABS[activeModule.id] : undefined
   const competency = useMemo(() => computeCompetencyIndex(attempts), [attempts])
   const bestAttempts = useMemo(() => bestAttemptsByModule(attempts), [attempts])
 
@@ -154,6 +175,26 @@ export function AppShell() {
                   Abre un módulo para leer la primera lección. El progreso se guarda en este dispositivo.
                 </p>
               )}
+            </section>
+
+            <section
+              aria-labelledby="labs-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="labs-heading" className="text-xl font-semibold text-white">
+                Laboratorios interactivos
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Practica la calculadora Bayesiana, el grading Admiralty/NATO y el entrenador de
+                microexpresiones. Los resultados se guardan en este dispositivo.
+              </p>
+              <button
+                type="button"
+                onClick={() => setView({ name: 'labs' })}
+                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Abrir laboratorios
+              </button>
             </section>
 
             <section aria-labelledby="programa-heading" className="space-y-4">
@@ -277,6 +318,12 @@ export function AppShell() {
             onBack={() => setView({ name: 'dashboard' })}
             onOpenLesson={(lessonId) => void openLesson(activeModule.id, lessonId)}
             onOpenQuiz={() => setView({ name: 'quiz', moduleId: activeModule.id })}
+            onOpenLab={
+              moduleLab
+                ? () => setView({ name: 'lab', labId: moduleLab.labId })
+                : undefined
+            }
+            labButtonLabel={moduleLab?.label}
           />
         ) : null}
 
@@ -295,6 +342,41 @@ export function AppShell() {
             status={statusForLesson(activeLesson.id, records)}
             onBack={() => setView({ name: 'module', moduleId: activeLesson.moduleId })}
             onComplete={() => void completeLesson(activeLesson.id)}
+          />
+        ) : null}
+
+        {view.name === 'labs' ? (
+          <LabsHub
+            results={labResults}
+            onBack={() => setView({ name: 'dashboard' })}
+            onOpenLab={(labId) => setView({ name: 'lab', labId })}
+          />
+        ) : null}
+
+        {view.name === 'lab' && view.labId === 'bayes' ? (
+          <BayesLab
+            onBack={() => setView({ name: 'labs' })}
+            onComplete={async (scorePercent, summary) => {
+              await recordLabResult('bayes', scorePercent, summary)
+            }}
+          />
+        ) : null}
+
+        {view.name === 'lab' && view.labId === 'admiralty' ? (
+          <AdmiraltyLab
+            onBack={() => setView({ name: 'labs' })}
+            onComplete={async (scorePercent, summary) => {
+              await recordLabResult('admiralty', scorePercent, summary)
+            }}
+          />
+        ) : null}
+
+        {view.name === 'lab' && view.labId === 'microexpressions' ? (
+          <MicroexpressionLab
+            onBack={() => setView({ name: 'labs' })}
+            onComplete={async (scorePercent, summary) => {
+              await recordLabResult('microexpressions', scorePercent, summary)
+            }}
           />
         ) : null}
       </main>

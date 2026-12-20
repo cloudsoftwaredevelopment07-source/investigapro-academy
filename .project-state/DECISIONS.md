@@ -27,3 +27,11 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 15. **Umbral de módulo.** El dominio de un módulo se declara con un quiz de 5 preguntas y umbral 80 %. Completar lecciones sigue registrándose, pero el veredicto de evaluación usa el mejor intento.
 16. **Índice multidimensional.** Cada pregunta pertenece a una de las cinco dimensiones. El índice usa el mejor intento por módulo y pondera cada dimensión al 20 %.
 17. **Dexie v3.** Se añade `quizAttempts` sin alterar `meta` ni `lessonProgress`.
+
+## 2026-12-20 — M3
+
+18. **Alcance de laboratorios M3.** Se implementan la calculadora Bayesiana, el grading Admiralty A–F / 1–6 y el entrenador procedural de microexpresiones. El simulador PEACE del laboratorio curricular de M3 queda para M5, como fija el plan de hitos.
+19. **Dexie v4.** Se añade `labResults` sin alterar `meta`, `lessonProgress` ni `quizAttempts`. Cada intento recibe un id único para no pisar resultados del mismo milisegundo.
+20. **Estimación antes del resultado.** La calculadora oculta P(E), la razón de verosimilitud y el posterior hasta que el estudiante comprueba su estimación.
+21. **Rostros procedurales.** El entrenador dibuja las siete emociones en SVG local. No se descargan imágenes externas. El laboratorio declara que reconocer una emoción no autoriza a inferir engaño.
+22. **Acceso a labs.** El tablero abre un hub de laboratorios. M2, M3 y M5 también enlazan el laboratorio correspondiente. El mapa del ciclo de M1 y el resto de labs curriculares quedan para sus hitos.
