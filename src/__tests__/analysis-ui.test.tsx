@@ -6,6 +6,7 @@ import { db } from '../core/db'
 import { useAcademyStore } from '../store/academyStore'
 import { useAnalysisStore } from '../store/analysisStore'
 import { useCaseStore } from '../store/caseStore'
+import { usePathStore } from '../store/pathStore'
 import { createEmptyRun } from '../core/cases'
 import { PROGRESSIVE_CASES } from '../data/cases'
 import { useLabStore } from '../store/labStore'
@@ -26,6 +27,7 @@ async function resetStores() {
     runs: PROGRESSIVE_CASES.map((item) => createEmptyRun(item.id)),
     loaded: false,
   })
+  usePathStore.setState({ pathId: 'integral', loaded: false })
 }
 
 describe('ACH, asunciones y PEACE en la interfaz', () => {

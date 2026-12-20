@@ -43,6 +43,11 @@ import { useCaseStore } from '../../store/caseStore'
 import { CasesHub } from '../cases/CasesHub'
 import { CaseRunner } from '../cases/CaseRunner'
 import { getCaseById } from '../../data/cases'
+import { usePathStore } from '../../store/pathStore'
+import { Classroom } from '../classroom/Classroom'
+import { CycleMapLab } from '../labs/CycleMapLab'
+import { CLASSROOM_LABS, type ClassroomDestination } from '../../core/paths'
+import { getStudyPath } from '../../data/paths'
 
 function persistenceLabel(status: ReturnType<typeof useAcademyStore.getState>['persistence']): string {
   if (status === 'ready') return 'Almacén local listo'
@@ -64,8 +69,10 @@ type View =
   | { name: 'analysis-tool'; tool: AnalysisTool }
   | { name: 'cases' }
   | { name: 'case-run'; caseId: string }
+  | { name: 'classroom' }
 
 const MODULE_LABS: Record<string, { labId: LabId; label: string }> = {
+  m1: { labId: 'cycle', label: 'Abrir mapa del ciclo y checklist ético' },
   m2: { labId: 'bayes', label: 'Abrir calculadora Bayesiana' },
   m3: { labId: 'admiralty', label: 'Abrir grading Admiralty' },
   m5: { labId: 'microexpressions', label: 'Abrir entrenador de microexpresiones' },
@@ -103,7 +110,11 @@ export function AppShell() {
   const caseRuns = useCaseStore((state) => state.runs)
   const loadCases = useCaseStore((state) => state.loadAll)
   const persistCaseRun = useCaseStore((state) => state.persistRun)
+  const pathId = usePathStore((state) => state.pathId)
+  const loadPath = usePathStore((state) => state.loadPath)
+  const selectPath = usePathStore((state) => state.selectPath)
   const [view, setView] = useState<View>({ name: 'dashboard' })
+  const [fromClassroom, setFromClassroom] = useState(false)
 
   useEffect(() => {
     void initializeLocalAcademy().then(() =>
@@ -114,6 +125,7 @@ export function AppShell() {
         loadOrganization(),
         loadAnalysis(),
         loadCases(),
+        loadPath(),
       ]),
     )
   }, [
@@ -123,6 +135,7 @@ export function AppShell() {
     loadCases,
     loadLabResults,
     loadOrganization,
+    loadPath,
     loadProgress,
   ])
 
@@ -138,6 +151,24 @@ export function AppShell() {
     setView({ name: 'lesson', moduleId, lessonId })
     await startLesson(lessonId)
   }
+
+  function openClassroomDestination(destination: ClassroomDestination) {
+    if (destination.type === 'lab') {
+      setView({ name: 'lab', labId: destination.labId })
+      return
+    }
+    if (destination.type === 'organization') {
+      setView({ name: 'organization' })
+      return
+    }
+    if (destination.type === 'analysis') {
+      setView({ name: 'analysis' })
+      return
+    }
+    setView({ name: 'cases' })
+  }
+
+  const classroomBack = fromClassroom ? { name: 'classroom' as const } : null
 
   const activeModule =
     view.name === 'module' || view.name === 'lesson' || view.name === 'quiz'
@@ -244,7 +275,10 @@ export function AppShell() {
               </p>
               <button
                 type="button"
-                onClick={() => setView({ name: 'labs' })}
+                onClick={() => {
+                  setFromClassroom(false)
+                  setView({ name: 'labs' })
+                }}
                 className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir laboratorios
@@ -264,7 +298,10 @@ export function AppShell() {
               </p>
               <button
                 type="button"
-                onClick={() => setView({ name: 'organization' })}
+                onClick={() => {
+                  setFromClassroom(false)
+                  setView({ name: 'organization' })
+                }}
                 className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir herramientas de organización
@@ -284,7 +321,10 @@ export function AppShell() {
               </p>
               <button
                 type="button"
-                onClick={() => setView({ name: 'analysis' })}
+                onClick={() => {
+                  setFromClassroom(false)
+                  setView({ name: 'analysis' })
+                }}
                 className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir ACH, asunciones y PEACE
@@ -305,10 +345,37 @@ export function AppShell() {
               </p>
               <button
                 type="button"
-                onClick={() => setView({ name: 'cases' })}
+                onClick={() => {
+                  setFromClassroom(false)
+                  setView({ name: 'cases' })
+                }}
                 className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
               >
                 Abrir casos progresivos
+              </button>
+            </section>
+
+            <section
+              aria-labelledby="aula-heading"
+              className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8"
+            >
+              <h2 id="aula-heading" className="text-xl font-semibold text-white">
+                Aula virtual y selector de ruta
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Ruta activa: {getStudyPath(pathId).title}. Fundamentos, Avanzado e Integral comparten el
+                mismo progreso; el aula desbloquea el siguiente módulo al completar lecciones o aprobar
+                el quiz.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFromClassroom(true)
+                  setView({ name: 'classroom' })
+                }}
+                className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Abrir aula virtual
               </button>
             </section>
 
@@ -356,7 +423,10 @@ export function AppShell() {
                       </p>
                       <button
                         type="button"
-                        onClick={() => setView({ name: 'module', moduleId: module.id })}
+                        onClick={() => {
+                          setFromClassroom(false)
+                          setView({ name: 'module', moduleId: module.id })
+                        }}
                         className="mt-4 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
                       >
                         Estudiar {module.code}
@@ -430,29 +500,18 @@ export function AppShell() {
               ).label
             }
             bestQuizPercent={bestAttempts.get(activeModule.id)?.percent ?? null}
-            onBack={() => setView({ name: 'dashboard' })}
+            onBack={() => setView(classroomBack ?? { name: 'dashboard' })}
+            backLabel={fromClassroom ? 'Volver al aula' : 'Volver al tablero'}
             onOpenLesson={(lessonId) => void openLesson(activeModule.id, lessonId)}
             onOpenQuiz={() => setView({ name: 'quiz', moduleId: activeModule.id })}
             onOpenLab={
-              activeModule.id === 'm4'
-                ? () => setView({ name: 'organization' })
-                : activeModule.id === 'm6'
-                  ? () => setView({ name: 'analysis' })
-                  : activeModule.id === 'm8'
-                    ? () => setView({ name: 'cases' })
-                    : moduleLab
-                      ? () => setView({ name: 'lab', labId: moduleLab.labId })
-                      : undefined
+              CLASSROOM_LABS[activeModule.id]
+                ? () => openClassroomDestination(CLASSROOM_LABS[activeModule.id].destination)
+                : moduleLab
+                  ? () => setView({ name: 'lab', labId: moduleLab.labId })
+                  : undefined
             }
-            labButtonLabel={
-              activeModule.id === 'm4'
-                ? 'Abrir tablero, timeline y matriz'
-                : activeModule.id === 'm6'
-                  ? 'Abrir ACH y asunciones clave'
-                  : activeModule.id === 'm8'
-                    ? 'Abrir casos integrados'
-                    : moduleLab?.label
-            }
+            labButtonLabel={CLASSROOM_LABS[activeModule.id]?.label ?? moduleLab?.label}
           />
         ) : null}
 
@@ -460,7 +519,10 @@ export function AppShell() {
           <ModuleQuiz
             quiz={activeQuiz}
             lastAttempt={bestAttempts.get(activeQuiz.moduleId) ?? null}
-            onBack={() => setView({ name: 'module', moduleId: activeQuiz.moduleId })}
+            onBack={() =>
+              setView(classroomBack ?? { name: 'module', moduleId: activeQuiz.moduleId })
+            }
+            backLabel={fromClassroom ? 'Volver al aula' : 'Volver al módulo'}
             onSubmit={(answers) => submitQuiz(activeQuiz.moduleId, answers)}
           />
         ) : null}
@@ -469,7 +531,10 @@ export function AppShell() {
           <LessonReader
             lesson={activeLesson}
             status={statusForLesson(activeLesson.id, records)}
-            onBack={() => setView({ name: 'module', moduleId: activeLesson.moduleId })}
+            onBack={() =>
+              setView(classroomBack ?? { name: 'module', moduleId: activeLesson.moduleId })
+            }
+            backLabel={fromClassroom ? 'Volver al aula' : 'Volver al módulo'}
             onComplete={() => void completeLesson(activeLesson.id)}
           />
         ) : null}
@@ -477,14 +542,23 @@ export function AppShell() {
         {view.name === 'labs' ? (
           <LabsHub
             results={labResults}
-            onBack={() => setView({ name: 'dashboard' })}
+            onBack={() => setView(classroomBack ?? { name: 'dashboard' })}
             onOpenLab={(labId) => setView({ name: 'lab', labId })}
+          />
+        ) : null}
+
+        {view.name === 'lab' && view.labId === 'cycle' ? (
+          <CycleMapLab
+            onBack={() => setView(classroomBack ?? { name: 'labs' })}
+            onComplete={async (scorePercent, summary) => {
+              await recordLabResult('cycle', scorePercent, summary)
+            }}
           />
         ) : null}
 
         {view.name === 'lab' && view.labId === 'bayes' ? (
           <BayesLab
-            onBack={() => setView({ name: 'labs' })}
+            onBack={() => setView(classroomBack ?? { name: 'labs' })}
             onComplete={async (scorePercent, summary) => {
               await recordLabResult('bayes', scorePercent, summary)
             }}
@@ -493,7 +567,7 @@ export function AppShell() {
 
         {view.name === 'lab' && view.labId === 'admiralty' ? (
           <AdmiraltyLab
-            onBack={() => setView({ name: 'labs' })}
+            onBack={() => setView(classroomBack ?? { name: 'labs' })}
             onComplete={async (scorePercent, summary) => {
               await recordLabResult('admiralty', scorePercent, summary)
             }}
@@ -502,7 +576,7 @@ export function AppShell() {
 
         {view.name === 'lab' && view.labId === 'microexpressions' ? (
           <MicroexpressionLab
-            onBack={() => setView({ name: 'labs' })}
+            onBack={() => setView(classroomBack ?? { name: 'labs' })}
             onComplete={async (scorePercent, summary) => {
               await recordLabResult('microexpressions', scorePercent, summary)
             }}
@@ -511,7 +585,7 @@ export function AppShell() {
 
         {view.name === 'organization' ? (
           <OrganizationHub
-            onBack={() => setView({ name: 'dashboard' })}
+            onBack={() => setView(classroomBack ?? { name: 'dashboard' })}
             onOpenTool={(tool) => setView({ name: 'org-tool', tool })}
           />
         ) : null}
@@ -542,7 +616,7 @@ export function AppShell() {
 
         {view.name === 'analysis' ? (
           <AnalysisHub
-            onBack={() => setView({ name: 'dashboard' })}
+            onBack={() => setView(classroomBack ?? { name: 'dashboard' })}
             onOpenTool={(tool) => setView({ name: 'analysis-tool', tool })}
           />
         ) : null}
@@ -567,10 +641,35 @@ export function AppShell() {
           />
         ) : null}
 
+        {view.name === 'classroom' ? (
+          <Classroom
+            pathId={pathId}
+            records={records}
+            attempts={attempts}
+            onBack={() => {
+              setFromClassroom(false)
+              setView({ name: 'dashboard' })
+            }}
+            onSelectPath={(next) => void selectPath(next)}
+            onOpenLesson={(moduleId, lessonId) => {
+              setFromClassroom(true)
+              void openLesson(moduleId, lessonId)
+            }}
+            onOpenQuiz={(moduleId) => {
+              setFromClassroom(true)
+              setView({ name: 'quiz', moduleId })
+            }}
+            onOpenLab={(destination) => {
+              setFromClassroom(true)
+              openClassroomDestination(destination)
+            }}
+          />
+        ) : null}
+
         {view.name === 'cases' ? (
           <CasesHub
             runs={caseRuns}
-            onBack={() => setView({ name: 'dashboard' })}
+            onBack={() => setView(classroomBack ?? { name: 'dashboard' })}
             onOpenCase={(caseId) => setView({ name: 'case-run', caseId })}
           />
         ) : null}

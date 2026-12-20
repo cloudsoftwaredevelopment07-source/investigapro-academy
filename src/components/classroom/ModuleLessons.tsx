@@ -13,6 +13,7 @@ interface ModuleLessonsProps {
   onOpenQuiz: () => void
   onOpenLab?: () => void
   labButtonLabel?: string
+  backLabel?: string
 }
 
 function statusLabel(status: ReturnType<typeof statusForLesson>): string {
@@ -31,6 +32,7 @@ export function ModuleLessons({
   onOpenQuiz,
   onOpenLab,
   labButtonLabel,
+  backLabel = 'Volver al tablero',
 }: ModuleLessonsProps) {
   const summary = summarizeModuleProgress(module.id, records)
 
@@ -42,7 +44,7 @@ export function ModuleLessons({
         className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:border-amber-400/50"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver al tablero
+        {backLabel}
       </button>
 
       <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8">

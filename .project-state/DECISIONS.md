@@ -57,3 +57,10 @@ Registro de decisiones técnicas e instruccionales. No debilitar el contrato.
 33. **Dexie v7.** Se añade `caseRuns` sin alterar las tablas anteriores. Un recorrido por caso, sobrescrito en el mismo id.
 34. **Debrief diagnóstico.** Se genera a partir de las elecciones reales: fortalezas, sesgos (confirmación, anclaje, disponibilidad, sugestivas) y siguiente recolección. Un método ilícito marca fallo ético aunque el resto coincida con la clave.
 35. **Acceso.** El dashboard abre el hub de casos. M8 enlaza “casos integrados”. El laboratorio de M6 sigue siendo ACH y asunciones.
+
+## 2026-12-20 — M7
+
+36. **Tres rutas.** Fundamentos (M1–M4), Avanzado (M5–M8) e Integral (M1–M8). El progreso de lecciones y quizzes es compartido; cambia el orden guiado y el desbloqueo.
+37. **Desbloqueo en el aula.** El siguiente módulo de la ruta se abre al completar todas las lecciones del anterior o al aprobar su quiz (80 %). El tablero sigue permitiendo consultar cualquier módulo.
+38. **Dexie v8.** Se añade `studyPreferences` para la ruta activa, sin alterar las tablas anteriores.
+39. **Mapa del ciclo.** El laboratorio curricular de M1 queda navegable: seis fases en orden y un checklist ético que exige rechazar la recolección ilícita.

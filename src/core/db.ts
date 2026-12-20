@@ -34,7 +34,7 @@ export interface QuizAttemptRecord {
   details: QuizAttemptDetail[]
 }
 
-export type LabId = 'bayes' | 'admiralty' | 'microexpressions'
+export type LabId = 'bayes' | 'admiralty' | 'microexpressions' | 'cycle'
 
 export interface LabResultRecord {
   id: string
@@ -74,6 +74,12 @@ export interface CaseRunRecord {
   payload: string
 }
 
+export interface StudyPreferencesRecord {
+  id: string
+  pathId: string
+  updatedAt: string
+}
+
 export class InvestigaProDB extends Dexie {
   meta!: Table<AcademyMetaRecord, string>
   lessonProgress!: Table<LessonProgressRecord, string>
@@ -86,6 +92,7 @@ export class InvestigaProDB extends Dexie {
   analysisAssumptions!: Table<AnalysisRecord, string>
   analysisInterviews!: Table<AnalysisRecord, string>
   caseRuns!: Table<CaseRunRecord, string>
+  studyPreferences!: Table<StudyPreferencesRecord, string>
 
   constructor() {
     super('investigaProAcademy')
@@ -140,6 +147,20 @@ export class InvestigaProDB extends Dexie {
       analysisAssumptions: 'id, updatedAt',
       analysisInterviews: 'id, updatedAt',
       caseRuns: 'id, updatedAt',
+    })
+    this.version(8).stores({
+      meta: 'id, updatedAt',
+      lessonProgress: 'lessonId, moduleId, status, updatedAt',
+      quizAttempts: 'id, moduleId, submittedAt, passed',
+      labResults: 'id, labId, completedAt',
+      organizationBoards: 'id, updatedAt',
+      organizationTimelines: 'id, updatedAt',
+      organizationMatrices: 'id, updatedAt',
+      analysisAch: 'id, updatedAt',
+      analysisAssumptions: 'id, updatedAt',
+      analysisInterviews: 'id, updatedAt',
+      caseRuns: 'id, updatedAt',
+      studyPreferences: 'id, pathId, updatedAt',
     })
   }
 }

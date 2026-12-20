@@ -9,9 +9,10 @@ interface ModuleQuizProps {
   lastAttempt: QuizAttemptRecord | null
   onBack: () => void
   onSubmit: (answers: QuizAnswerMap) => Promise<QuizAttemptRecord>
+  backLabel?: string
 }
 
-export function ModuleQuiz({ quiz, lastAttempt, onBack, onSubmit }: ModuleQuizProps) {
+export function ModuleQuiz({ quiz, lastAttempt, onBack, onSubmit, backLabel = 'Volver al módulo' }: ModuleQuizProps) {
   const [answers, setAnswers] = useState<QuizAnswerMap>({})
   const [result, setResult] = useState<QuizAttemptRecord | null>(lastAttempt)
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +39,7 @@ export function ModuleQuiz({ quiz, lastAttempt, onBack, onSubmit }: ModuleQuizPr
         className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:border-amber-400/50"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver al módulo
+        {backLabel}
       </button>
 
       <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-panel sm:p-8">

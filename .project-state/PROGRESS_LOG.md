@@ -354,3 +354,50 @@ verify:checkpoint PASS — harness, tipos, tests y build en verde
 ### Siguiente hito
 
 **M7** — Aula virtual completa + selector de ruta (Fundamentos / Avanzado / Integral). Dependencia M6: verified.
+
+## 2026-12-20 — Cierre de M7
+
+Hito: **M7 — Aula virtual completa y selector de ruta**  
+Estado final: **verified**  
+Rama: `cursor/m7-classroom-paths-0dab`
+
+### Implementado
+
+- Rutas Fundamentos / Avanzado / Integral en `src/data/paths.ts` con desbloqueo secuencial compartido (`src/core/paths.ts`).
+- Aula virtual: sílabo de la ruta, lecciones, quizzes y laboratorios; módulos posteriores bloqueados hasta completar lecciones o quiz.
+- Mapa del ciclo de inteligencia (lab M1) con checklist ético y persistencia en `labResults`.
+- Dexie v8 `studyPreferences`. Acceso desde el dashboard; el tablero sigue abriendo cualquier módulo.
+- Pruebas nuevas: `paths-unlock.test.ts`, `cycle-lab.test.ts`, `path-store.test.ts`, `classroom-ui.test.tsx`. Tests previos intactos.
+
+### Evidencia literal de puertas
+
+`npx tsc --noEmit` → exit 0
+
+`npm test`:
+
+```
+Test Files  30 passed (30)
+Tests  77 passed (77)
+```
+
+`npm run build`:
+
+```
+✓ 2006 modules transformed.
+✓ built
+```
+
+`npm run verify:checkpoint`:
+
+```
+verify:checkpoint PASS — harness, tipos, tests y build en verde
+```
+
+### Verificación visual
+
+- Desktop 1280×720 y móvil 360×740: aula, selector de ruta, lección con “Volver al aula” y mapa del ciclo usables, consola sin errores, ancho igual al viewport.
+- Fundamentos oculta M5–M8 del sílabo. Avanzado empieza en M5.
+
+### Siguiente hito
+
+**M8** — Certificación, examen final y constancia imprimible. Dependencia M7: verified.
